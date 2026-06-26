@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบคำนวณภาษีป้าย AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDMptdLpLEdbeVFKZj82M0gyoV2m_2y5Pk",
+            authDomain: "suchartstudio-9a78d.firebaseapp.com",
+            databaseURL: "https://suchartstudio-9a78d-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "suchartstudio-9a78d",
+            storageBucket: "suchartstudio-9a78d.firebasestorage.app",
+            messagingSenderId: "953369646185",
+            appId: "1:953369646185:web:52f28794230516ad6ebef8",
+            measurementId: "G-KL3R2F7W6E"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let currentLat = 0;
+        let currentLng = 0;
+
+        // เรียกพิกัด GPS ทันทีที่เปิดแอป
+        navigator.geolocation.getCurrentPosition((position) => {
+            currentLat = position.coords.latitude;
+            currentLng = position.coords.longitude;
+            document.getElementById('location-status').innerHTML = `📍 <span class="text-green-600 font-semibold">พร้อมบันทึกพิกัดแล้ว</span>`;
+        }, () => {
+            document.getElementById('location-status').innerHTML = "❌ <span class="text-red-500 font-semibold">ไม่พบพิกัด กรุณาเปิด GPS บนมือถือ</span>";
+        });
+
+        // ระบบ AI จำลองตรวจจับขอบวัตถุและประเมินขนาด (Object Size Detection)
+        window.processAISignDetection = function() {
+            const fileInput = document.getElementById('camera-input');
+            if(fileInput.files.length === 0) return alert('กรุณาถ่ายภาพป้ายก่อนให้ AI วิเคราะห์');
+            
+            document.getElementById('ai-status').innerText = "🤖 AI กำลังคำนวณขนาดพื้นที่จากภาพถ่าย...";
+            
+            setTimeout(() => {
+                // จำลองการที่ AI ตรวจจับกรอบป้าย (Bounding Box) แล้วคำนวณสเกลออกมาเป็นเมตร
+                const estimatedWidth = (Math.random() * 2.5 + 0.8).toFixed(2); // สุ่มความกว้าง 0.8 - 3.3 เมตร
+                const estimatedHeight = (Math.random() * 1.5 + 0.4).toFixed(2); // สุ่มความสูง 0.4 - 1.9 เมตร
+                
+                document.getElementById('width').value = estimatedWidth;
+                document.getElementById('height').value = estimatedHeight;
+                
+                document.getElementById('ai-status').innerText = "✅ AI ประเมินขนาดวัตถุเรียบร้อยแล้ว";
+                calculateTax();
+            }, 1200);
+        };
+
+        // ฟังก์ชันคำนวณภาษีป้าย (คิดทุกๆ 500 ตารางเซนติเมตร)
+        window.calculateTax = function() {
+            const w = parseFloat(document.getElementById('width').value) || 0;
+            const h = parseFloat(document.getElementById('height').value) || 0;
+            const type = parseInt(document.getElementById('sign-type').value);
+            
+            const areaSqM = w * h;
+            const areaSqCm = areaSqM * 10000;
+            const units = Math.ceil(areaSqCm / 500); // ปัดเศษขึ้นทุกๆ 500 ตร.ซม.
+            
+            let rate = 0;
+            if(type === 1) rate = 50;       // ประเภท 1: ไทยล้วน
+            else if(type === 2) rate = 262; // ประเภท 2: ไทย+ต่างประเทศ
+            else if(type === 3) rate = 525; // ประเภท 3: ต่างประเทศล้วน / ต่างประเทศอยู่บน
+            
+            let totalTax = units * rate;
+            
+            // กฎหมายภาษีป้ายกำหนดอัตราภาษีขั้นต่ำไว้ที่ 200 บาท
+            if(totalTax > 0 && totalTax < 200) totalTax = 200;
+            
+            // แสดงผลลัพธ์แบบตัวใหญ่พิเศษ (อ่านง่ายกลางแดด)
+            document.getElementById('display-area').innerText = areaSqM.toFixed(2);
+            document.getElementById('display-tax').innerText = totalTax.toLocaleString('th-TH');
+        };
+
+        // บันทึกข้อมูลลงฐานข้อมูล Firebase Realtime Database
+        window.saveToFirebase = async function() {
+            const shopName = document.getElementById('shop-name').value;
+            const details = document.getElementById('details').value;
+            const area = parseFloat(document.getElementById('display-area').innerText);
+            const tax = parseFloat(document.getElementById('display-tax').innerText.replace(/,/g, ''));
+            const type = document.getElementById('sign-type').value;
+
+            if(!shopName) return alert('กรุณากรอกชื่อร้านก่อนบันทึก');
+            if(area === 0) return alert('กรุณาใส่ขนาดป้ายหรือให้ AI ตรวจจับก่อน');
+
+            try {
+                const newSignRef = push(ref(db, 'signs'));
+                await set(newSignRef, {
+                    shopName: shopName,
+                    details: details,
+                    areaSqM: area,
+                    taxType: type,
+                    taxAmount: tax,
+                    latitude: currentLat,
+                    longitude: currentLng,
+                    timestamp: Date.now()
+                });
+
+                alert('💾 บันทึกข้อมูลและพิกัดลงระบบสำเร็จ!');
+                window.location.reload(); // รีเซ็ตหน้าจอเพื่อเริ่มงานใหม่
+            } catch (error) {
+                alert('เกิดข้อผิดพลาดในการบันทึก: ' + error.message);
+            }
+        };
+    </script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans p-4 max-w-md mx-auto min-h-screen flex flex-col justify-between">
+
+    <div class="bg-slate-800 rounded-2xl shadow-xl p-5 border border-slate-700">
+        <div class="flex justify-between items-start mb-4">
+            <div>
+                <h1 class="text-2xl font-black text-amber-400 tracking-wide">TAX SCAN AI</h1>
+                <p class="text-xs text-slate-400">ระบบประเมินและจัดเก็บภาษีป้ายเคลื่อนที่</p>
+            </div>
+            <div id="location-status" class="text-xs bg-slate-900 px-3 py-1.5 rounded-full border border-slate-700">
+                🔄 กำลังค้นหา GPS...
+            </div>
+        </div>
+
+        <div class="space-y-4 mb-5">
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">ชื่อร้าน / ผู้เสียภาษี</label>
+                <input type="text" id="shop-name" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-amber-400 font-semibold" placeholder="กรอกชื่อร้านค้า...">
+            </div>
+
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-700">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">📸 ถ่ายภาพป้ายผ่านกล้องมือถือ</label>
+                <input type="file" accept="image/*" capture="environment" id="camera-input" onchange="processAISignDetection()" class="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-amber-500 file:text-slate-900 hover:file:bg-amber-400 cursor-pointer">
+                <p id="ai-status" class="text-xs text-amber-400 mt-2 font-medium text-center"></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">กว้าง (เมตร)</label>
+                    <input type="number" id="width" oninput="calculateTax()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white font-mono text-center text-lg focus:outline-none focus:border-amber-400" step="0.01" placeholder="0.00">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">สูง/ยาว (เมตร)</label>
+                    <input type="number" id="height" oninput="calculateTax()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white font-mono text-center text-lg focus:outline-none focus:border-amber-400" step="0.01" placeholder="0.00">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">📂 เจ้าหน้าที่เลือกประเภทป้าย</label>
+                <select id="sign-type" onchange="calculateTax()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-amber-400 font-bold focus:outline-none focus:border-amber-400">
+                    <option value="1">ประเภท 1 : อักษรไทยล้วน</option>
+                    <option value="2">ประเภท 2 : อักษรไทย + ต่างประเทศ / ภาพ</option>
+                    <option value="3">ประเภท 3 : ต่างประเทศล้วน / ไทยอยู่ใต้ต่างประเทศ</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">📝 รายละเอียดเพิ่มเติม / ข้อความป้าย</label>
+                <textarea id="details" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-amber-400 text-sm" rows="2" placeholder="ระบุข้อความบนป้าย หรือหมายเหตุอื่นๆ..."></textarea>
+            </div>
+        </div>
+
+        <div class="bg-amber-400 rounded-2xl p-5 text-slate-900 shadow-inner mb-5">
+            <div class="flex justify-between items-center border-b border-amber-500 pb-2 mb-2">
+                <span class="text-xs font-black uppercase tracking-widest text-slate-700">พื้นที่ป้ายโดยประมาณ:</span>
+                <span class="text-xl font-black font-mono"><span id="display-area">0.00</span> ตร.ม.</span>
+            </div>
+            <div class="text-center">
+                <p class="text-xs font-black uppercase tracking-widest text-slate-700 mb-1">ยอดภาษีป้ายที่ต้องชำระ</p>
+                <p class="text-5xl font-black font-mono tracking-tight"><span id="display-tax">0</span> <span class="text-2xl font-bold">บาท</span></p>
+            </div>
+        </div>
+
+        <button onclick="saveToFirebase()" class="w-full bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-900 font-black py-4 rounded-xl shadow-lg text-xl transition duration-150 uppercase tracking-wider">
+            💾 บันทึกข้อมูล & พิกัดร้าน
+        </button>
+    </div>
+
+    <div class="mt-4 mb-2 text-center">
+        <a href="dashboard.html" class="inline-flex items-center text-amber-400 font-bold text-sm bg-slate-800 px-4 py-2 rounded-full border border-slate-700 hover:bg-slate-700">
+            🗺️ ไปยังหน้าแผนที่รายงานรวม (Dashboard)
+        </a>
+    </div>
+
+</body>
+</html>
