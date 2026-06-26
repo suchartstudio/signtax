@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายงานภาษีป้าย (Dashboard)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDMptdLpLEdbeVFKZj82M0gyoV2m_2y5Pk",
+            authDomain: "suchartstudio-9a78d.firebaseapp.com",
+            databaseURL: "https://suchartstudio-9a78d-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "suchartstudio-9a78d",
+            storageBucket: "suchartstudio-9a78d.firebasestorage.app",
+            messagingSenderId: "953369646185",
+            appId: "1:953369646185:web:52f28794230516ad6ebef8",
+            measurementId: "G-KL3R2F7W6E"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // ตั้งค่าแผนที่เริ่มต้นที่ประเทศไทย
+        const map = L.map('map').setView([13.7563, 100.5018], 6);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        // ดึงข้อมูล Realtime
+        const signsRef = ref(db, 'signs');
+        onValue(signsRef, (snapshot) => {
+            const data = snapshot.val();
+            let totalRevenue = 0;
+            let totalSigns = 0;
+
+            // ลบหมุดเดิมก่อนวาดใหม่ (ป้องกันการวาดซ้ำ)
+            map.eachLayer((layer) => {
+                if (layer instanceof L.Marker) { map.removeLayer(layer); }
+            });
+
+            if(data) {
+                Object.values(data).forEach(sign => {
+                    totalRevenue += sign.taxAmount;
+                    totalSigns += 1;
+
+                    // ปักหมุดลงแผนที่
+                    if(sign.latitude && sign.longitude) {
+                        L.marker([sign.latitude, sign.longitude])
+                            .addTo(map)
+                            .bindPopup(`<b>${sign.shopName}</b><br>พื้นที่: ${sign.areaSqM} ตร.ม.<br>ภาษี: ${sign.taxAmount.toLocaleString()} บาท`);
+                    }
+                });
+                
+                // เลื่อนแผนที่ไปจุดล่าสุด
+                const lastSign = Object.values(data)[Object.values(data).length - 1];
+                if(lastSign && lastSign.latitude) {
+                    map.setView([lastSign.latitude, lastSign.longitude], 12);
+                }
+            }
+
+            document.getElementById('total-revenue').innerText = totalRevenue.toLocaleString('th-TH');
+            document.getElementById('total-signs').innerText = totalSigns.toLocaleString('th-TH');
+        });
+    </script>
+</head>
+<body class="bg-gray-100 flex flex-col h-screen">
+
+    <div class="bg-white p-4 shadow-md z-10 relative">
+        <div class="flex justify-between items-center mb-2">
+            <h1 class="text-xl font-bold text-gray-800">🗺️ Dashboard แผนที่ภาษีป้าย</h1>
+            <a href="index.html" class="text-sm bg-blue-100 text-blue-600 px-3 py-1 rounded-full">กลับไปหน้าบันทึก</a>
+        </div>
+        <div class="flex space-x-4">
+            <div class="bg-blue-50 p-3 rounded-lg w-1/2 border border-blue-100">
+                <p class="text-xs text-gray-500">ยอดจัดเก็บรวม (บาท)</p>
+                <p id="total-revenue" class="text-xl font-bold text-blue-600">0</p>
+            </div>
+            <div class="bg-green-50 p-3 rounded-lg w-1/2 border border-green-100">
+                <p class="text-xs text-gray-500">จำนวนป้ายทั้งหมด</p>
+                <p id="total-signs" class="text-xl font-bold text-green-600">0</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="map" class="flex-grow w-full z-0"></div>
+
+</body>
+</html>
