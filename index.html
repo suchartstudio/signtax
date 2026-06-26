@@ -33,7 +33,8 @@
             currentLng = position.coords.longitude;
             document.getElementById('location-status').innerHTML = `📍 <span class="text-green-600 font-semibold">พร้อมบันทึกพิกัดแล้ว</span>`;
         }, () => {
-            document.getElementById('location-status').innerHTML = "❌ <span class="text-red-500 font-semibold">ไม่พบพิกัด กรุณาเปิด GPS บนมือถือ</span>";
+            // แก้ไข Syntax Error ตรงนี้ (ใช้ ` แทน ")
+            document.getElementById('location-status').innerHTML = `❌ <span class="text-red-500 font-semibold">ไม่พบพิกัด กรุณาเปิด GPS บนมือถือ</span>`;
         });
 
         // ระบบ AI จำลองตรวจจับขอบวัตถุและประเมินขนาด (Object Size Detection)
@@ -44,9 +45,8 @@
             document.getElementById('ai-status').innerText = "🤖 AI กำลังคำนวณขนาดพื้นที่จากภาพถ่าย...";
             
             setTimeout(() => {
-                // จำลองการที่ AI ตรวจจับกรอบป้าย (Bounding Box) แล้วคำนวณสเกลออกมาเป็นเมตร
-                const estimatedWidth = (Math.random() * 2.5 + 0.8).toFixed(2); // สุ่มความกว้าง 0.8 - 3.3 เมตร
-                const estimatedHeight = (Math.random() * 1.5 + 0.4).toFixed(2); // สุ่มความสูง 0.4 - 1.9 เมตร
+                const estimatedWidth = (Math.random() * 2.5 + 0.8).toFixed(2); 
+                const estimatedHeight = (Math.random() * 1.5 + 0.4).toFixed(2); 
                 
                 document.getElementById('width').value = estimatedWidth;
                 document.getElementById('height').value = estimatedHeight;
@@ -64,19 +64,17 @@
             
             const areaSqM = w * h;
             const areaSqCm = areaSqM * 10000;
-            const units = Math.ceil(areaSqCm / 500); // ปัดเศษขึ้นทุกๆ 500 ตร.ซม.
+            const units = Math.ceil(areaSqCm / 500); 
             
             let rate = 0;
-            if(type === 1) rate = 50;       // ประเภท 1: ไทยล้วน
-            else if(type === 2) rate = 262; // ประเภท 2: ไทย+ต่างประเทศ
-            else if(type === 3) rate = 525; // ประเภท 3: ต่างประเทศล้วน / ต่างประเทศอยู่บน
+            if(type === 1) rate = 50;       
+            else if(type === 2) rate = 262; 
+            else if(type === 3) rate = 525; 
             
             let totalTax = units * rate;
             
-            // กฎหมายภาษีป้ายกำหนดอัตราภาษีขั้นต่ำไว้ที่ 200 บาท
             if(totalTax > 0 && totalTax < 200) totalTax = 200;
             
-            // แสดงผลลัพธ์แบบตัวใหญ่พิเศษ (อ่านง่ายกลางแดด)
             document.getElementById('display-area').innerText = areaSqM.toFixed(2);
             document.getElementById('display-tax').innerText = totalTax.toLocaleString('th-TH');
         };
@@ -106,7 +104,7 @@
                 });
 
                 alert('💾 บันทึกข้อมูลและพิกัดลงระบบสำเร็จ!');
-                window.location.reload(); // รีเซ็ตหน้าจอเพื่อเริ่มงานใหม่
+                window.location.reload(); 
             } catch (error) {
                 alert('เกิดข้อผิดพลาดในการบันทึก: ' + error.message);
             }
