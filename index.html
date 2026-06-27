@@ -27,6 +27,33 @@
         let currentLat = 0;
         let currentLng = 0;
 
+        // ตรวจสอบว่าเคยกรอกรหัสผ่านผ่านแล้วใน Session นี้หรือไม่
+        if (sessionStorage.getItem('authenticated') === 'true') {
+            document.addEventListener("DOMContentLoaded", () => {
+                const modal = document.getElementById('password-modal');
+                if (modal) modal.classList.add('hidden');
+            });
+        }
+
+        // ฟังก์ชันตรวจสอบรหัสผ่าน
+        window.checkPassword = function() {
+            const passwordInput = document.getElementById('app-password').value;
+            if (passwordInput === '878556') {
+                sessionStorage.setItem('authenticated', 'true');
+                document.getElementById('password-modal').classList.add('hidden');
+            } else {
+                alert('❌ รหัสผ่านไม่ถูกต้อง! กรุณาลองใหม่อีกครั้ง');
+                document.getElementById('app-password').value = '';
+            }
+        };
+
+        // อนุญาตให้กด Enter เพื่อเช็ครหัสผ่านได้
+        window.handlePasswordKey = function(event) {
+            if (event.key === 'Enter') {
+                checkPassword();
+            }
+        };
+
         // เรียกพิกัด GPS
         navigator.geolocation.getCurrentPosition((position) => {
             currentLat = position.coords.latitude;
@@ -47,16 +74,13 @@
             document.getElementById('ai-status').innerText = "🤖 AI กำลังประมวลผลและตีกรอบป้าย...";
             
             reader.onload = function(e) {
-                // แสดงภาพต้นฉบับ
                 const previewImg = document.getElementById('preview-image');
                 previewImg.src = e.target.result;
                 
-                // เปิดกล่องแสดงผลภาพและกรอบ AI Overlay
                 document.getElementById('image-container').classList.remove('hidden');
                 document.getElementById('ai-overlay-box').classList.remove('hidden');
                 
                 setTimeout(() => {
-                    // จำลองการประเมินขนาดจาก AI
                     const estimatedWidth = (Math.random() * 2.0 + 0.8).toFixed(2); 
                     const estimatedHeight = (Math.random() * 1.2 + 0.5).toFixed(2); 
                     
@@ -70,7 +94,7 @@
             reader.readAsDataURL(file);
         };
 
-        // ฟังก์ชันคำนวณภาษีป้าย อัตราใหม่ปีล่าสุด
+        // ฟังก์ชันคำนวณภาษีป้าย
         window.calculateTax = function() {
             const w = parseFloat(document.getElementById('width').value) || 0;
             const h = parseFloat(document.getElementById('height').value) || 0;
@@ -79,23 +103,18 @@
             
             const areaSqM = w * h;
             const areaSqCm = areaSqM * 10000;
-            const units = Math.ceil(areaSqCm / 500); // คิดเศษของ 500 ตร.ซม. เป็น 1 หน่วย
+            const units = Math.ceil(areaSqCm / 500);
             
-            // 1. กำหนดอัตราภาษีป้ายทั่วไปพื้นฐาน (ต่อ 500 ตร.ซม.)
             let baseRate = 0;
-            if(type === 1) baseRate = 5;       // ประเภท 1: ไทยล้วน
-            else if(type === 2) baseRate = 26;  // ประเภท 2: ไทย+ต่างประเทศ/ภาพ
-            else if(type === 3) baseRate = 50;  // ประเภท 3: ต่างประเทศล้วน/ไทยอยู่ล่าง
+            if(type === 1) baseRate = 5;       
+            else if(type === 2) baseRate = 26;  
+            else if(type === 3) baseRate = 50;  
             
-            // 2. เงื่อนไขป้ายเคลื่อนที่/เปลี่ยนข้อความได้ อัตราเป็น 2 เท่า
             let finalRate = isAnimated ? (baseRate * 2) : baseRate;
-            
             let totalTax = units * finalRate;
             
-            // กฎหมายกำหนดภาษีป้ายขั้นต่ำกรณีคำนวณแล้วไม่ถึง ให้คิด 200 บาท
             if(totalTax > 0 && totalTax < 200) totalTax = 200;
             
-            // แสดงผลลัพธ์ขนาดใหญ่
             document.getElementById('display-area').innerText = areaSqM.toFixed(2);
             document.getElementById('display-tax').innerText = totalTax.toLocaleString('th-TH');
         };
@@ -119,7 +138,7 @@
                     details: details,
                     areaSqM: area,
                     taxType: type,
-                    signStyle: style, // บันทึกว่าเป็นป้ายทั่วไป หรือ เคลื่อนไหว
+                    signStyle: style,
                     taxAmount: tax,
                     latitude: currentLat,
                     longitude: currentLng,
@@ -134,7 +153,23 @@
         };
     </script>
 </head>
-<body class="bg-slate-900 text-slate-100 font-sans p-4 max-w-md mx-auto min-h-screen flex flex-col justify-between">
+<body class="bg-slate-900 text-slate-100 font-sans p-4 max-w-md mx-auto min-h-screen flex flex-col justify-between relative">
+
+    <div id="password-modal" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
+        <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl shadow-2xl w-full max-w-xs space-y-6">
+            <div class="space-y-2">
+                <div class="text-4xl">🔒</div>
+                <h2 class="text-xl font-black text-amber-400 tracking-wide uppercase">แอปพลิเคชันถูกล็อก</h2>
+                <p class="text-xs text-slate-400">กรุณาใส่รหัสผ่านเพื่อเข้าใช้งานระบบ</p>
+            </div>
+            <div>
+                <input type="password" id="app-password" onkeydown="handlePasswordKey(event)" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-center text-xl text-white font-mono tracking-widest focus:outline-none focus:border-amber-400" placeholder="••••••" autofocus>
+            </div>
+            <button onclick="checkPassword()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-900 font-black py-3 rounded-xl shadow-lg transition duration-150 tracking-wider">
+                ยืนยันรหัสผ่าน
+            </button>
+        </div>
+    </div>
 
     <div class="bg-slate-800 rounded-2xl shadow-xl p-5 border border-slate-700">
         <div class="flex justify-between items-start mb-4">
