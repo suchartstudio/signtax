@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ระบบคำนวณภาษีป้าย AI (Mobile)</title>
+    <title>ระบบคำนวณภาษีป้าย AI (Responsive)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,10 +25,10 @@
         }
         .handle {
             position: absolute;
-            width: 28px;
-            height: 28px;
-            margin-left: -14px;
-            margin-top: -14px;
+            width: 32px;
+            height: 32px;
+            margin-left: -16px;
+            margin-top: -16px;
             border-radius: 9999px;
             display: flex;
             align-items: center;
@@ -40,8 +40,8 @@
         .handle:active { cursor: grabbing; transform: scale(1.15); }
         .handle-box::after {
             content: '';
-            width: 14px;
-            height: 14px;
+            width: 15px;
+            height: 15px;
             border-radius: 9999px;
             background: #22d3ee;
             border: 2px solid #0f172a;
@@ -49,8 +49,8 @@
         }
         .handle-ref::after {
             content: '';
-            width: 14px;
-            height: 14px;
+            width: 15px;
+            height: 15px;
             border-radius: 9999px;
             background: #facc15;
             border: 2px solid #0f172a;
@@ -59,15 +59,15 @@
         input[type="range"] { height: 24px; }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen pb-24">
+<body class="bg-slate-950 text-slate-100 min-h-[100dvh] flex flex-col">
 
     <!-- Password Modal -->
     <div id="password-modal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur flex flex-col items-center justify-center p-6 text-center">
-        <div class="bg-slate-900 border border-slate-700 p-7 rounded-2xl shadow-2xl w-full max-w-xs space-y-5">
+        <div class="bg-slate-900 border border-slate-700 p-7 sm:p-8 rounded-2xl shadow-2xl w-full max-w-sm space-y-5">
             <div class="space-y-1">
                 <div class="text-4xl">🔒</div>
-                <h2 class="text-xl font-bold text-amber-400 tracking-wide">แอปพลิเคชันถูกล็อก</h2>
-                <p class="text-xs text-slate-400">กรุณาใส่รหัสผ่านเพื่อเข้าใช้งานระบบ</p>
+                <h2 class="text-xl sm:text-2xl font-bold text-amber-400 tracking-wide">แอปพลิเคชันถูกล็อก</h2>
+                <p class="text-xs sm:text-sm text-slate-400">กรุณาใส่รหัสผ่านเพื่อเข้าใช้งานระบบ</p>
             </div>
             <input type="password" inputmode="numeric" id="app-password" onkeydown="handlePasswordKey(event)"
                 class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3.5 text-center text-2xl text-white font-mono tracking-widest focus:outline-none focus:border-amber-400"
@@ -79,204 +79,220 @@
         </div>
     </div>
 
-    <div class="max-w-md mx-auto px-3.5 pt-3 space-y-4">
-        <!-- Sticky Top Header -->
-        <header class="sticky top-0 z-30 -mx-3.5 px-3.5 py-2.5 bg-slate-950/90 backdrop-blur border-b border-slate-800/80 flex items-center justify-between">
+    <!-- Sticky Full-Width Top Header -->
+    <header class="sticky top-0 z-30 w-full bg-slate-950/90 backdrop-blur border-b border-slate-800/80">
+        <div class="w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-3">
             <div>
-                <h1 class="text-xl font-bold text-amber-400 leading-tight tracking-wide">TAX SCAN PRO</h1>
-                <p class="text-[11px] text-slate-400">วัดขนาดและประเมินภาษีป้าย</p>
+                <h1 class="text-xl sm:text-2xl font-bold text-amber-400 leading-tight tracking-wide">TAX SCAN PRO</h1>
+                <p class="text-[11px] sm:text-xs text-slate-400">วัดขนาดและประเมินภาษีป้าย</p>
             </div>
             <button type="button" onclick="refreshGPS()" id="location-status"
-                class="text-[11px] bg-slate-900 px-3 py-1.5 rounded-full border border-slate-700 flex items-center gap-1 active:bg-slate-800">
+                class="text-[11px] sm:text-xs bg-slate-900 px-3.5 py-2 rounded-full border border-slate-700 flex items-center gap-1.5 active:bg-slate-800 shrink-0">
                 🔄 ค้นหา GPS...
             </button>
-        </header>
+        </div>
+    </header>
 
-        <!-- Shop Info -->
-        <section class="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-3">
-            <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1.5">ชื่อร้าน / ผู้เสียภาษี *</label>
-                <input type="text" id="shop-name"
-                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-3 text-base text-white focus:outline-none focus:border-amber-400"
-                    placeholder="กรอกชื่อร้านค้า...">
-            </div>
-        </section>
+    <!-- Responsive Full-Width Main Content -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-3.5 sm:pt-5 pb-24">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 items-start">
 
-        <!-- Image & Measurement Tool -->
-        <section class="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-3">
-            <div class="flex items-center justify-between">
-                <label class="text-xs font-semibold text-amber-400">📸 ถ่ายภาพและวัดขอบป้าย</label>
-                <span id="measure-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hidden">พร้อมลากปรับ</span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-                <label class="flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-bold py-3 rounded-xl text-sm cursor-pointer transition">
-                    <span>📷 ถ่ายรูปป้าย</span>
-                    <input type="file" accept="image/*" capture="environment" id="camera-input" onchange="handleImageUpload(event)" class="hidden">
-                </label>
-                <label class="flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-slate-100 font-semibold py-3 rounded-xl text-sm border border-slate-700 cursor-pointer transition">
-                    <span>🖼️ เลือกจากคลัง</span>
-                    <input type="file" accept="image/*" id="gallery-input" onchange="handleImageUpload(event)" class="hidden">
-                </label>
-            </div>
-
-            <!-- Interactive Stage -->
-            <div id="image-wrapper" class="hidden space-y-3">
-                <p class="text-[11px] text-slate-300 bg-slate-950 px-3 py-2 rounded-lg border border-slate-800 leading-snug">
-                    💡 ลาก <span class="text-cyan-400 font-bold">จุดสีฟ้า 4 มุม</span> ให้ตรงขอบแผ่นป้าย
-                    <span id="ref-hint" class="hidden">และลาก <span class="text-yellow-400 font-bold">เส้นสีเหลือง</span> ทาบวัตถุอ้างอิง</span>
-                </p>
-
-                <div id="measure-stage" class="relative w-full rounded-xl overflow-hidden bg-black border border-slate-700">
-                    <img id="preview-image" class="w-full h-auto block pointer-events-none select-none" alt="Sign Preview">
-
-                    <!-- SVG Overlay for box & reference line -->
-                    <svg id="overlay-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10">
-                        <rect id="sign-rect" fill="rgba(34, 211, 238, 0.16)" stroke="#22d3ee" stroke-width="2.5"></rect>
-                        <line id="ref-line" stroke="#facc15" stroke-width="3" stroke-dasharray="6,4" class="hidden"></line>
-                        <text id="box-dim-label" fill="#cffafe" font-size="12" font-weight="700" text-anchor="middle" style="text-shadow:0 1px 4px #000;"></text>
-                        <text id="ref-dim-label" fill="#fef08a" font-size="11" font-weight="700" text-anchor="middle" class="hidden" style="text-shadow:0 1px 4px #000;"></text>
-                    </svg>
-
-                    <!-- 4 Corner Handles for Sign Box -->
-                    <div id="h-tl" class="handle handle-box" data-role="tl"></div>
-                    <div id="h-tr" class="handle handle-box" data-role="tr"></div>
-                    <div id="h-bl" class="handle handle-box" data-role="bl"></div>
-                    <div id="h-br" class="handle handle-box" data-role="br"></div>
-
-                    <!-- 2 Handles for Reference Line -->
-                    <div id="h-r1" class="handle handle-ref hidden" data-role="r1"></div>
-                    <div id="h-r2" class="handle handle-ref hidden" data-role="r2"></div>
+            <!-- Left Column (Tablet/Desktop: 7 cols) — Photo & Measurement Tool -->
+            <section class="md:col-span-7 bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-800 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs sm:text-sm font-semibold text-amber-400">📸 ถ่ายภาพและวัดขอบป้าย</label>
+                    <span id="measure-badge" class="text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hidden">พร้อมลากปรับ</span>
                 </div>
 
-                <!-- Calibration Mode Switcher -->
-                <div class="grid grid-cols-2 bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1">
-                    <button type="button" id="mode-fov-btn" onclick="setCalibrationMode('fov')"
-                        class="py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition">
-                        📐 ระยะยืนถ่าย + เลนส์
-                    </button>
-                    <button type="button" id="mode-ref-btn" onclick="setCalibrationMode('ref')"
-                        class="py-2 rounded-lg text-xs font-bold text-slate-400 transition">
-                        📏 เทียบวัตถุอ้างอิง
-                    </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <label class="flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-bold py-3 sm:py-3.5 rounded-xl text-sm sm:text-base cursor-pointer transition">
+                        <span>📷 ถ่ายรูปป้าย</span>
+                        <input type="file" accept="image/*" capture="environment" id="camera-input" onchange="handleImageUpload(event)" class="hidden">
+                    </label>
+                    <label class="flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-slate-100 font-semibold py-3 sm:py-3.5 rounded-xl text-sm sm:text-base border border-slate-700 cursor-pointer transition">
+                        <span>🖼️ เลือกจากคลัง</span>
+                        <input type="file" accept="image/*" id="gallery-input" onchange="handleImageUpload(event)" class="hidden">
+                    </label>
                 </div>
 
-                <!-- Mode 1: FOV + Distance -->
-                <div id="panel-fov" class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-3">
-                    <div>
-                        <div class="flex justify-between text-xs font-semibold mb-1">
-                            <span class="text-slate-300">ระยะยืนถ่ายถึงป้าย</span>
-                            <span class="text-cyan-400 font-mono text-sm"><span id="distance-val">3.0</span> ม.</span>
+                <!-- Placeholder when no image yet (Tablet friendly) -->
+                <div id="empty-image-hint" class="border-2 border-dashed border-slate-800 rounded-xl py-10 sm:py-16 px-4 text-center space-y-2 bg-slate-950/50">
+                    <div class="text-3xl sm:text-4xl opacity-60">🖼️</div>
+                    <p class="text-xs sm:text-sm text-slate-400">กดปุ่ม <span class="text-amber-400 font-semibold">ถ่ายรูปป้าย</span> หรือ <span class="text-slate-200 font-semibold">เลือกจากคลัง</span> เพื่อเริ่มวัดขนาดบนหน้าจอ</p>
+                </div>
+
+                <!-- Interactive Stage -->
+                <div id="image-wrapper" class="hidden space-y-3">
+                    <p class="text-[11px] sm:text-xs text-slate-300 bg-slate-950 px-3 py-2 rounded-lg border border-slate-800 leading-snug">
+                        💡 ลาก <span class="text-cyan-400 font-bold">จุดสีฟ้า 4 มุม</span> ให้ตรงขอบแผ่นป้าย
+                        <span id="ref-hint" class="hidden">และลาก <span class="text-yellow-400 font-bold">เส้นสีเหลือง</span> ทาบวัตถุอ้างอิง</span>
+                    </p>
+
+                    <div id="measure-stage" class="relative w-full rounded-xl overflow-hidden bg-black border border-slate-700">
+                        <img id="preview-image" class="w-full h-auto max-h-[65dvh] object-contain mx-auto block pointer-events-none select-none" alt="Sign Preview">
+
+                        <!-- SVG Overlay for box & reference line -->
+                        <svg id="overlay-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10">
+                            <rect id="sign-rect" fill="rgba(34, 211, 238, 0.16)" stroke="#22d3ee" stroke-width="2.5"></rect>
+                            <line id="ref-line" stroke="#facc15" stroke-width="3" stroke-dasharray="6,4" class="hidden"></line>
+                            <text id="box-dim-label" fill="#cffafe" font-size="13" font-weight="700" text-anchor="middle" style="text-shadow:0 1px 4px #000;"></text>
+                            <text id="ref-dim-label" fill="#fef08a" font-size="12" font-weight="700" text-anchor="middle" class="hidden" style="text-shadow:0 1px 4px #000;"></text>
+                        </svg>
+
+                        <!-- 4 Corner Handles for Sign Box -->
+                        <div id="h-tl" class="handle handle-box" data-role="tl"></div>
+                        <div id="h-tr" class="handle handle-box" data-role="tr"></div>
+                        <div id="h-bl" class="handle handle-box" data-role="bl"></div>
+                        <div id="h-br" class="handle handle-box" data-role="br"></div>
+
+                        <!-- 2 Handles for Reference Line -->
+                        <div id="h-r1" class="handle handle-ref hidden" data-role="r1"></div>
+                        <div id="h-r2" class="handle handle-ref hidden" data-role="r2"></div>
+                    </div>
+
+                    <!-- Calibration Mode Switcher -->
+                    <div class="grid grid-cols-2 bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1">
+                        <button type="button" id="mode-fov-btn" onclick="setCalibrationMode('fov')"
+                            class="py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition">
+                            📐 ระยะยืนถ่าย + เลนส์
+                        </button>
+                        <button type="button" id="mode-ref-btn" onclick="setCalibrationMode('ref')"
+                            class="py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 transition">
+                            📏 เทียบวัตถุอ้างอิง
+                        </button>
+                    </div>
+
+                    <!-- Mode 1: FOV + Distance -->
+                    <div id="panel-fov" class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-3">
+                        <div>
+                            <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                                <span class="text-slate-300">ระยะยืนถ่ายถึงป้าย</span>
+                                <span class="text-cyan-400 font-mono text-sm sm:text-base"><span id="distance-val">3.0</span> ม.</span>
+                            </div>
+                            <input type="range" id="distance-slider" min="0.5" max="15.0" step="0.1" value="3.0"
+                                oninput="onCalibrationChange()" class="w-full accent-cyan-400 cursor-pointer">
                         </div>
-                        <input type="range" id="distance-slider" min="0.5" max="15.0" step="0.1" value="3.0"
-                            oninput="onCalibrationChange()" class="w-full accent-cyan-400 cursor-pointer">
+
+                        <div>
+                            <label class="block text-[11px] sm:text-xs text-slate-400 mb-1.5">มุมมองกล้องที่ใช้ถ่าย (HFOV โดยประมาณ)</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="setFov(96, this)" class="fov-btn py-2 sm:py-2.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700">0.5x กว้าง</button>
+                                <button type="button" onclick="setFov(69, this)" class="fov-btn py-2 sm:py-2.5 rounded-lg text-[11px] sm:text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50">1x มาตรฐาน</button>
+                                <button type="button" onclick="setFov(35, this)" class="fov-btn py-2 sm:py-2.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700">2x ซูม</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mode 2: Reference Object -->
+                    <div id="panel-ref" class="hidden bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+                        <label class="block text-[11px] sm:text-xs text-slate-300">ความยาวจริงของวัตถุอ้างอิง (เส้นสีเหลือง)</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="setRefPreset(0.297)" class="py-2 rounded-lg text-[11px] sm:text-xs bg-slate-900 text-yellow-300 border border-slate-700">A4 (0.297ม.)</button>
+                            <button type="button" onclick="setRefPreset(0.80)" class="py-2 rounded-lg text-[11px] sm:text-xs bg-slate-900 text-yellow-300 border border-slate-700">ประตู กว้าง 0.8ม.</button>
+                            <button type="button" onclick="setRefPreset(2.00)" class="py-2 rounded-lg text-[11px] sm:text-xs bg-slate-900 text-yellow-300 border border-slate-700">ประตู สูง 2ม.</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" inputmode="decimal" id="ref-length" value="1.00" step="0.01" min="0.01"
+                                oninput="onCalibrationChange()"
+                                class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-yellow-300 font-mono text-center text-base sm:text-lg focus:outline-none focus:border-yellow-400">
+                            <span class="text-xs sm:text-sm text-slate-400 shrink-0">เมตร</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 px-1">
+                        <span id="calc-meta">สเกลคำนวณ: -</span>
+                        <button type="button" onclick="resetBox()" class="text-amber-400 underline font-semibold">รีเซ็ตกรอบ</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column (Tablet/Desktop: 5 cols, sticky) — Form & Tax Summary -->
+            <div class="md:col-span-5 md:sticky md:top-20 space-y-4">
+                <!-- Shop Info -->
+                <section class="bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-800 space-y-3">
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold text-slate-400 mb-1.5">ชื่อร้าน / ผู้เสียภาษี *</label>
+                        <input type="text" id="shop-name"
+                            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-3 text-base text-white focus:outline-none focus:border-amber-400"
+                            placeholder="กรอกชื่อร้านค้า...">
+                    </div>
+                </section>
+
+                <!-- Sign Tax Inputs -->
+                <section class="bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-800 space-y-3.5">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">กว้าง (เมตร)</label>
+                            <input type="number" inputmode="decimal" id="width" oninput="calculateTax()"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-cyan-300 font-mono text-center text-xl font-bold focus:outline-none focus:border-cyan-400"
+                                placeholder="0.00" step="0.01">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">สูง/ยาว (เมตร)</label>
+                            <input type="number" inputmode="decimal" id="height" oninput="calculateTax()"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-cyan-300 font-mono text-center text-xl font-bold focus:outline-none focus:border-cyan-400"
+                                placeholder="0.00" step="0.01">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">⚡ ลักษณะป้าย</label>
+                            <select id="sign-style" onchange="calculateTax()"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white text-sm font-semibold focus:outline-none focus:border-amber-400">
+                                <option value="general">ป้ายทั่วไป (ปกติ)</option>
+                                <option value="animated">ป้ายเคลื่อนไหว (x2)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">📂 ประเภทป้าย</label>
+                            <select id="sign-type" onchange="calculateTax()"
+                                class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-amber-400 text-sm font-bold focus:outline-none focus:border-amber-400">
+                                <option value="1">ประเภท 1 (ไทยล้วน)</option>
+                                <option value="2">ประเภท 2 (ไทย+ตปท)</option>
+                                <option value="3">ประเภท 3 (ตปทล้วน)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div>
-                        <label class="block text-[11px] text-slate-400 mb-1.5">มุมมองกล้องที่ใช้ถ่าย (HFOV โดยประมาณ)</label>
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <button type="button" onclick="setFov(96, this)" class="fov-btn py-2 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-300 border border-slate-700">0.5x กว้าง</button>
-                            <button type="button" onclick="setFov(69, this)" class="fov-btn py-2 rounded-lg text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50">1x มาตรฐาน</button>
-                            <button type="button" onclick="setFov(35, this)" class="fov-btn py-2 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-300 border border-slate-700">2x ซูม</button>
-                        </div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">📝 ข้อความป้าย / รายละเอียด</label>
+                        <textarea id="details" rows="2"
+                            class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white text-sm focus:outline-none focus:border-amber-400"
+                            placeholder="ระบุข้อความบนป้าย หรือหมายเหตุ..."></textarea>
                     </div>
-                </div>
+                </section>
 
-                <!-- Mode 2: Reference Object -->
-                <div id="panel-ref" class="hidden bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2.5">
-                    <label class="block text-[11px] text-slate-300">ความยาวจริงของวัตถุอ้างอิง (เส้นสีเหลือง)</label>
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <button type="button" onclick="setRefPreset(0.297)" class="py-1.5 rounded-lg text-[11px] bg-slate-900 text-yellow-300 border border-slate-700">A4 (0.297ม.)</button>
-                        <button type="button" onclick="setRefPreset(0.80)" class="py-1.5 rounded-lg text-[11px] bg-slate-900 text-yellow-300 border border-slate-700">ประตู กว้าง 0.8ม.</button>
-                        <button type="button" onclick="setRefPreset(2.00)" class="py-1.5 rounded-lg text-[11px] bg-slate-900 text-yellow-300 border border-slate-700">ประตู สูง 2ม.</button>
+                <!-- Summary Card -->
+                <section class="bg-amber-400 rounded-2xl p-4 sm:p-5 text-slate-950 shadow-lg space-y-2">
+                    <div class="flex justify-between items-center border-b border-amber-500/70 pb-2 text-xs sm:text-sm gap-2">
+                        <span class="font-bold">พื้นที่รวม: <span id="display-area" class="font-mono text-base sm:text-lg">0.00</span> ตร.ม.</span>
+                        <span id="display-formula" class="font-mono text-[11px] bg-amber-300 px-2 py-0.5 rounded-md font-semibold">0 หน่วย</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <input type="number" inputmode="decimal" id="ref-length" value="1.00" step="0.01" min="0.01"
-                            oninput="onCalibrationChange()"
-                            class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-yellow-300 font-mono text-center text-base focus:outline-none focus:border-yellow-400">
-                        <span class="text-xs text-slate-400 shrink-0">เมตร</span>
+                    <div class="text-center pt-1">
+                        <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-800">ยอดภาษีป้ายที่ต้องชำระ</p>
+                        <p class="text-4xl sm:text-5xl font-bold font-mono tracking-tight"><span id="display-tax">0</span> <span class="text-xl sm:text-2xl">บาท</span></p>
                     </div>
-                </div>
+                </section>
 
-                <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
-                    <span id="calc-meta">สเกลคำนวณ: -</span>
-                    <button type="button" onclick="resetBox()" class="text-amber-400 underline">รีเซ็ตกรอบ</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Sign Tax Inputs -->
-        <section class="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-3">
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1">กว้าง (เมตร)</label>
-                    <input type="number" inputmode="decimal" id="width" oninput="calculateTax()"
-                        class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-cyan-300 font-mono text-center text-xl font-bold focus:outline-none focus:border-cyan-400"
-                        placeholder="0.00" step="0.01">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1">สูง/ยาว (เมตร)</label>
-                    <input type="number" inputmode="decimal" id="height" oninput="calculateTax()"
-                        class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-cyan-300 font-mono text-center text-xl font-bold focus:outline-none focus:border-cyan-400"
-                        placeholder="0.00" step="0.01">
-                </div>
+                <!-- Action Button -->
+                <button id="save-btn" onclick="saveToFirebase()"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-bold py-4 rounded-2xl shadow-lg text-lg tracking-wide transition">
+                    💾 บันทึกข้อมูล & พิกัดร้าน
+                </button>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1">⚡ ลักษณะป้าย</label>
-                    <select id="sign-style" onchange="calculateTax()"
-                        class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white text-sm font-semibold focus:outline-none focus:border-amber-400">
-                        <option value="general">ป้ายทั่วไป (ปกติ)</option>
-                        <option value="animated">ป้ายเคลื่อนไหว (x2)</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1">📂 ประเภทป้าย</label>
-                    <select id="sign-type" onchange="calculateTax()"
-                        class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-amber-400 text-sm font-bold focus:outline-none focus:border-amber-400">
-                        <option value="1">ประเภท 1 (ไทยล้วน)</option>
-                        <option value="2">ประเภท 2 (ไทย+ตปท)</option>
-                        <option value="3">ประเภท 3 (ตปทล้วน)</option>
-                    </select>
-                </div>
-            </div>
+        </div>
+    </main>
 
-            <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">📝 ข้อความป้าย / รายละเอียด</label>
-                <textarea id="details" rows="2"
-                    class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white text-sm focus:outline-none focus:border-amber-400"
-                    placeholder="ระบุข้อความบนป้าย หรือหมายเหตุ..."></textarea>
-            </div>
-        </section>
-
-        <!-- Summary Card -->
-        <section class="bg-amber-400 rounded-2xl p-4 text-slate-950 shadow-lg space-y-2">
-            <div class="flex justify-between items-center border-b border-amber-500/70 pb-2 text-xs">
-                <span class="font-bold">พื้นที่รวม: <span id="display-area" class="font-mono text-base">0.00</span> ตร.ม.</span>
-                <span id="display-formula" class="font-mono text-[11px] bg-amber-300 px-2 py-0.5 rounded-md font-semibold">0 หน่วย</span>
-            </div>
-            <div class="text-center pt-1">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-800">ยอดภาษีป้ายที่ต้องชำระ</p>
-                <p class="text-4xl font-bold font-mono tracking-tight"><span id="display-tax">0</span> <span class="text-xl">บาท</span></p>
-            </div>
-        </section>
-
-        <!-- Action Button -->
-        <button id="save-btn" onclick="saveToFirebase()"
-            class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-bold py-4 rounded-2xl shadow-lg text-lg tracking-wide transition">
-            💾 บันทึกข้อมูล & พิกัดร้าน
-        </button>
-    </div>
-
-    <!-- Bottom Navigation -->
+    <!-- Full-Width Bottom Navigation -->
     <nav class="fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 z-40">
-        <div class="max-w-md mx-auto grid grid-cols-2">
-            <a href="index.html" class="flex flex-col items-center justify-center py-2.5 text-amber-400 font-bold text-xs gap-0.5">
+        <div class="w-full max-w-6xl mx-auto grid grid-cols-2">
+            <a href="index.html" class="flex flex-col sm:flex-row items-center justify-center py-2.5 sm:py-3 text-amber-400 font-bold text-xs sm:text-sm gap-0.5 sm:gap-2">
                 <span class="text-lg">📐</span>
                 <span>บันทึกป้าย</span>
             </a>
-            <a href="dashboard.html" class="flex flex-col items-center justify-center py-2.5 text-slate-400 hover:text-white font-semibold text-xs gap-0.5">
+            <a href="dashboard.html" class="flex flex-col sm:flex-row items-center justify-center py-2.5 sm:py-3 text-slate-400 hover:text-white font-semibold text-xs sm:text-sm gap-0.5 sm:gap-2">
                 <span class="text-lg">🗺️</span>
                 <span>แผนที่ & รายงาน</span>
             </a>
@@ -364,6 +380,7 @@
             const reader = new FileReader();
             reader.onload = (e) => {
                 previewImg.onload = () => {
+                    document.getElementById('empty-image-hint')?.classList.add('hidden');
                     document.getElementById('image-wrapper').classList.remove('hidden');
                     document.getElementById('measure-badge').classList.remove('hidden');
                     window.resetBox();
@@ -392,8 +409,8 @@
             const r2 = document.getElementById('h-r2');
 
             if (mode === 'fov') {
-                fovBtn.className = 'py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition';
-                refBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 transition';
+                fovBtn.className = 'py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition';
+                refBtn.className = 'py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 transition';
                 panelFov.classList.remove('hidden');
                 panelRef.classList.add('hidden');
                 refHint.classList.add('hidden');
@@ -402,8 +419,8 @@
                 r1.classList.add('hidden');
                 r2.classList.add('hidden');
             } else {
-                refBtn.className = 'py-2 rounded-lg text-xs font-bold bg-yellow-400 text-slate-950 transition';
-                fovBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 transition';
+                refBtn.className = 'py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-yellow-400 text-slate-950 transition';
+                fovBtn.className = 'py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 transition';
                 panelRef.classList.remove('hidden');
                 panelFov.classList.add('hidden');
                 refHint.classList.remove('hidden');
@@ -418,9 +435,9 @@
         window.setFov = function(deg, btn) {
             cameraHfovDeg = deg;
             document.querySelectorAll('.fov-btn').forEach(b => {
-                b.className = 'fov-btn py-2 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-300 border border-slate-700';
+                b.className = 'fov-btn py-2 sm:py-2.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700';
             });
-            btn.className = 'fov-btn py-2 rounded-lg text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50';
+            btn.className = 'fov-btn py-2 sm:py-2.5 rounded-lg text-[11px] sm:text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50';
             renderOverlayAndCalculate();
         };
 
@@ -489,14 +506,12 @@
             const bwPx = Math.abs(bx2 - bx1);
             const bhPx = Math.abs(by2 - by1);
 
-            // Position box rect
             const svgRect = document.getElementById('sign-rect');
             svgRect.setAttribute('x', bx1);
             svgRect.setAttribute('y', by1);
             svgRect.setAttribute('width', bwPx);
             svgRect.setAttribute('height', bhPx);
 
-            // Position corner handles
             const setPos = (id, x, y) => {
                 const el = document.getElementById(id);
                 el.style.left = `${x}px`;
