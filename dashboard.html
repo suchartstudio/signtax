@@ -69,6 +69,86 @@
         <div id="list-view" class="hidden w-full h-full overflow-y-auto px-3.5 py-3 space-y-2.5 bg-slate-950"></div>
     </main>
 
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-t-3xl sm:rounded-2xl p-4 pb-6 space-y-3 shadow-2xl max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h2 class="text-base font-bold text-amber-400">✏️ แก้ไขข้อมูลป้าย</h2>
+                <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-white text-xl leading-none px-2">×</button>
+            </div>
+
+            <input type="hidden" id="edit-id">
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">ชื่อร้าน / ผู้เสียภาษี *</label>
+                <input type="text" id="edit-shop-name"
+                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">กว้าง (เมตร)</label>
+                    <input type="number" inputmode="decimal" step="0.01" min="0" id="edit-width" oninput="recalcEditTax()"
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-cyan-300 font-mono text-center text-base font-bold focus:outline-none focus:border-cyan-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">สูง/ยาว (เมตร)</label>
+                    <input type="number" inputmode="decimal" step="0.01" min="0" id="edit-height" oninput="recalcEditTax()"
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-cyan-300 font-mono text-center text-base font-bold focus:outline-none focus:border-cyan-400">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">⚡ ลักษณะป้าย</label>
+                    <select id="edit-style" onchange="recalcEditTax()"
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white text-xs font-semibold focus:outline-none focus:border-amber-400">
+                        <option value="general">ป้ายทั่วไป (ปกติ)</option>
+                        <option value="animated">ป้ายเคลื่อนไหว (x2)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">📂 ประเภทป้าย</label>
+                    <select id="edit-type" onchange="recalcEditTax()"
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-amber-400 text-xs font-bold focus:outline-none focus:border-amber-400">
+                        <option value="1">ประเภท 1 (ไทยล้วน)</option>
+                        <option value="2">ประเภท 2 (ไทย+ตปท)</option>
+                        <option value="3">ประเภท 3 (ตปทล้วน)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">📝 ข้อความป้าย / รายละเอียด</label>
+                <textarea id="edit-details" rows="2"
+                    class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white text-xs focus:outline-none focus:border-amber-400"></textarea>
+            </div>
+
+            <!-- Live Recalculated Summary -->
+            <div class="bg-amber-400 rounded-xl p-3 text-slate-950 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-800">พื้นที่รวม</p>
+                    <p class="text-base font-bold font-mono"><span id="edit-area">0.00</span> ตร.ม.</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] font-bold text-slate-800">ภาษีที่คำนวณใหม่</p>
+                    <p class="text-xl font-bold font-mono"><span id="edit-tax">0</span> <span class="text-xs">บาท</span></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="closeEditModal()"
+                    class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">
+                    ยกเลิก
+                </button>
+                <button type="button" id="save-edit-btn" onclick="saveEdit()"
+                    class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
+                    💾 บันทึกการแก้ไข
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Bottom Navigation -->
     <nav class="fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 z-40">
         <div class="max-w-md mx-auto grid grid-cols-2">
@@ -85,7 +165,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDMptdLpLEdbeVFKZj82M0gyoV2m_2y5Pk",
@@ -121,6 +201,20 @@
             '2': 'ประเภท 2 (ไทย+ตปท)',
             '3': 'ประเภท 3 (ตปทล้วน)'
         }[String(t)] || 'ไม่ระบุ');
+
+        function computeTax(w, h, type, style) {
+            const areaSqM = w * h;
+            const units = areaSqM > 0 ? Math.ceil((areaSqM * 10000) / 500) : 0;
+            let baseRate = 0;
+            if (Number(type) === 1) baseRate = 5;
+            else if (Number(type) === 2) baseRate = 26;
+            else if (Number(type) === 3) baseRate = 50;
+
+            const finalRate = style === 'animated' ? baseRate * 2 : baseRate;
+            let totalTax = units * finalRate;
+            if (totalTax > 0 && totalTax < 200) totalTax = 200;
+            return { areaSqM, totalTax };
+        }
 
         window.switchView = function(view) {
             const mapEl = document.getElementById('map');
@@ -159,6 +253,100 @@
             }
         };
 
+        // Edit Modal Functions
+        window.openEditModal = function(id) {
+            const sign = allSigns.find(s => s.id === id);
+            if (!sign) return;
+
+            document.getElementById('edit-id').value = sign.id;
+            document.getElementById('edit-shop-name').value = sign.shopName || '';
+            document.getElementById('edit-width').value = sign.widthM !== undefined ? Number(sign.widthM).toFixed(2) : '';
+            document.getElementById('edit-height').value = sign.heightM !== undefined ? Number(sign.heightM).toFixed(2) : '';
+            document.getElementById('edit-type').value = String(sign.taxType || '1');
+            document.getElementById('edit-style').value = sign.signStyle || 'general';
+            document.getElementById('edit-details').value = sign.details || '';
+
+            if (sign.widthM && sign.heightM) {
+                window.recalcEditTax();
+            } else {
+                document.getElementById('edit-area').innerText = (Number(sign.areaSqM) || 0).toFixed(2);
+                document.getElementById('edit-tax').innerText = (Number(sign.taxAmount) || 0).toLocaleString('th-TH');
+            }
+
+            map.closePopup();
+            document.getElementById('edit-modal').classList.remove('hidden');
+        };
+
+        window.closeEditModal = function() {
+            document.getElementById('edit-modal').classList.add('hidden');
+        };
+
+        window.recalcEditTax = function() {
+            const w = parseFloat(document.getElementById('edit-width').value) || 0;
+            const h = parseFloat(document.getElementById('edit-height').value) || 0;
+            const type = document.getElementById('edit-type').value;
+            const style = document.getElementById('edit-style').value;
+
+            const { areaSqM, totalTax } = computeTax(w, h, type, style);
+            document.getElementById('edit-area').innerText = areaSqM.toFixed(2);
+            document.getElementById('edit-tax').innerText = totalTax.toLocaleString('th-TH');
+        };
+
+        window.saveEdit = async function() {
+            const id = document.getElementById('edit-id').value;
+            const shopName = document.getElementById('edit-shop-name').value.trim();
+            const widthM = parseFloat(document.getElementById('edit-width').value) || 0;
+            const heightM = parseFloat(document.getElementById('edit-height').value) || 0;
+            const taxType = document.getElementById('edit-type').value;
+            const signStyle = document.getElementById('edit-style').value;
+            const details = document.getElementById('edit-details').value.trim();
+
+            if (!id) return;
+            if (!shopName) return alert('กรุณากรอกชื่อร้านค้า');
+            if (widthM <= 0 || heightM <= 0) return alert('กรุณาระบุความกว้างและความสูงให้มากกว่า 0');
+
+            const { areaSqM, totalTax } = computeTax(widthM, heightM, taxType, signStyle);
+            const btn = document.getElementById('save-edit-btn');
+            btn.disabled = true;
+            btn.innerText = '⏳ กำลังบันทึก...';
+
+            try {
+                await update(ref(db, `signs/${id}`), {
+                    shopName,
+                    widthM,
+                    heightM,
+                    areaSqM: Number(areaSqM.toFixed(2)),
+                    taxType,
+                    signStyle,
+                    taxAmount: totalTax,
+                    details,
+                    updatedAt: Date.now()
+                });
+                window.closeEditModal();
+            } catch (error) {
+                alert('แก้ไขไม่สำเร็จ: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = '💾 บันทึกการแก้ไข';
+            }
+        };
+
+        // Delete Function
+        window.deleteSign = async function(id) {
+            const sign = allSigns.find(s => s.id === id);
+            if (!sign) return;
+
+            const confirmed = confirm(`ยืนยันการลบรายการ "${sign.shopName || 'ไม่ระบุชื่อ'}" ใช่หรือไม่?\n(ลบแล้วไม่สามารถกู้คืนได้)`);
+            if (!confirmed) return;
+
+            try {
+                map.closePopup();
+                await remove(ref(db, `signs/${id}`));
+            } catch (error) {
+                alert('ลบไม่สำเร็จ: ' + error.message);
+            }
+        };
+
         window.applyFilter = function() {
             const q = document.getElementById('search-input').value.trim().toLowerCase();
             const filtered = allSigns.filter(s =>
@@ -183,16 +371,21 @@
                     : `${area.toFixed(2)} ตร.ม.`;
 
                 const styleText = sign.signStyle === 'animated' ? 'เคลื่อนไหว (x2)' : 'ทั่วไป';
+                const safeId = escapeHtml(sign.id);
 
                 if (sign.latitude && sign.longitude) {
                     L.marker([sign.latitude, sign.longitude])
                         .addTo(markerLayer)
                         .bindPopup(`
-                            <div class="text-xs space-y-1 min-w-[170px]">
+                            <div class="text-xs space-y-1.5 min-w-[185px]">
                                 <div class="font-bold text-amber-400 text-sm">${escapeHtml(sign.shopName)}</div>
                                 <div class="text-slate-300">ขนาด: ${sizeText}</div>
                                 <div class="text-slate-400">${typeLabel(sign.taxType)} • ${styleText}</div>
-                                <div class="font-bold text-emerald-400 text-sm pt-1">ภาษี: ${tax.toLocaleString('th-TH')} บาท</div>
+                                <div class="font-bold text-emerald-400 text-sm pt-0.5">ภาษี: ${tax.toLocaleString('th-TH')} บาท</div>
+                                <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-slate-700">
+                                    <button onclick="openEditModal('${safeId}')" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-lg py-1 font-semibold">✏️ แก้ไข</button>
+                                    <button onclick="deleteSign('${safeId}')" class="bg-rose-500/20 text-rose-300 border border-rose-500/40 rounded-lg py-1 font-semibold">🗑️ ลบ</button>
+                                </div>
                             </div>
                         `);
                 }
@@ -212,14 +405,22 @@
                                 <div class="font-bold font-mono text-emerald-400 text-base">${tax.toLocaleString('th-TH')} บ.</div>
                             </div>
                         </div>
-                        <div class="flex justify-between items-center text-xs pt-1 border-t border-slate-800/80">
-                            <span class="text-cyan-300 font-mono">${sizeText}</span>
+                        <div class="flex justify-between items-center text-xs pt-1 border-t border-slate-800/80 gap-2">
+                            <span class="text-cyan-300 font-mono truncate">${sizeText}</span>
                             ${sign.latitude && sign.longitude
-                                ? `<button onclick="focusSign(${sign.latitude}, ${sign.longitude})" class="text-[11px] bg-slate-800 text-slate-200 px-2.5 py-1 rounded-full border border-slate-700">📍 ดูบนแผนที่</button>`
-                                : `<span class="text-[11px] text-slate-500">ไม่มีพิกัด</span>`
+                                ? `<button onclick="focusSign(${sign.latitude}, ${sign.longitude})" class="text-[11px] bg-slate-800 text-slate-200 px-2.5 py-1 rounded-full border border-slate-700 shrink-0">📍 แผนที่</button>`
+                                : `<span class="text-[11px] text-slate-500 shrink-0">ไม่มีพิกัด</span>`
                             }
                         </div>
                         ${sign.details ? `<p class="text-[11px] text-slate-400 bg-slate-950 px-2.5 py-1.5 rounded-lg">${escapeHtml(sign.details)}</p>` : ''}
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="openEditModal('${safeId}')" class="py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold">
+                                ✏️ แก้ไข
+                            </button>
+                            <button onclick="deleteSign('${safeId}')" class="py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold">
+                                🗑️ ลบรายการ
+                            </button>
+                        </div>
                     </div>
                 `);
             });
@@ -235,7 +436,9 @@
         onValue(signsRef, (snapshot) => {
             const data = snapshot.val();
             allSigns = data
-                ? Object.values(data).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+                ? Object.entries(data)
+                    .map(([id, val]) => ({ id, ...val }))
+                    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
                 : [];
             window.applyFilter();
             if (!hasFittedOnce && allSigns.length > 0) {
