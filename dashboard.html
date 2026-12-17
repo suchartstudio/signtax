@@ -29,14 +29,19 @@
 
     <!-- Top Summary Header -->
     <header class="bg-slate-900 border-b border-slate-800 px-3.5 pt-3 pb-3 z-20 shrink-0 space-y-2.5">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
             <div>
                 <h1 class="text-lg font-bold text-amber-400 leading-tight">🗺️ Dashboard ภาษีป้าย</h1>
                 <p class="text-[11px] text-slate-400">สรุปข้อมูลภาคสนามแบบเรียลไทม์</p>
             </div>
-            <button onclick="fitAllMarkers()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 px-3 py-1.5 rounded-full font-semibold">
-                🎯 ดูทุกหมุด
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="lock-status-btn" onclick="toggleLock()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2.5 py-1.5 rounded-full font-semibold">
+                    🔒 ล็อกอยู่
+                </button>
+                <button onclick="fitAllMarkers()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 px-3 py-1.5 rounded-full font-semibold">
+                    🎯 ดูทุกหมุด
+                </button>
+            </div>
         </div>
 
         <!-- KPI Cards -->
@@ -68,6 +73,31 @@
         <div id="map" class="w-full h-full z-0"></div>
         <div id="list-view" class="hidden w-full h-full overflow-y-auto px-3.5 py-3 space-y-2.5 bg-slate-950"></div>
     </main>
+
+    <!-- Password Modal -->
+    <div id="password-modal" class="fixed inset-0 z-[60] hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-5">
+        <div class="bg-slate-900 border border-slate-700 p-6 rounded-2xl shadow-2xl w-full max-w-xs space-y-4 text-center">
+            <div class="space-y-1">
+                <div class="text-3xl">🔐</div>
+                <h2 class="text-lg font-bold text-amber-400">ยืนยันรหัสผ่านผู้ดูแล</h2>
+                <p id="password-action-text" class="text-xs text-slate-400">กรุณาใส่รหัสผ่านเพื่อแก้ไขหรือลบข้อมูล</p>
+            </div>
+            <input type="password" inputmode="numeric" id="action-password" onkeydown="handlePasswordKey(event)"
+                class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-center text-2xl text-white font-mono tracking-widest focus:outline-none focus:border-amber-400"
+                placeholder="••••••">
+            <p id="password-error" class="text-xs text-rose-400 hidden">❌ รหัสผ่านไม่ถูกต้อง</p>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="closePasswordModal()"
+                    class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">
+                    ยกเลิก
+                </button>
+                <button type="button" onclick="confirmPassword()"
+                    class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
+                    ยืนยัน
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Edit Modal -->
     <div id="edit-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -178,6 +208,9 @@
             measurementId: "G-KL3R2F7W6E"
         };
 
+        const ADMIN_PASSWORD = '878556';
+        const AUTH_KEY = 'authenticated';
+
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
@@ -189,6 +222,73 @@
         const markerLayer = L.layerGroup().addTo(map);
         let allSigns = [];
         let hasFittedOnce = false;
+        let pendingProtectedAction = null;
+
+        // Auth Helpers
+        function isUnlocked() {
+            return sessionStorage.getItem(AUTH_KEY) === 'true';
+        }
+
+        function updateLockButton() {
+            const btn = document.getElementById('lock-status-btn');
+            if (!btn) return;
+            if (isUnlocked()) {
+                btn.innerHTML = '🔓 ปลดล็อกแล้ว';
+                btn.className = 'text-[11px] bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 px-2.5 py-1.5 rounded-full font-semibold';
+            } else {
+                btn.innerHTML = '🔒 ล็อกอยู่';
+                btn.className = 'text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2.5 py-1.5 rounded-full font-semibold';
+            }
+        }
+        updateLockButton();
+
+        function requirePassword(actionLabel, callback) {
+            if (isUnlocked()) {
+                callback();
+                return;
+            }
+            pendingProtectedAction = callback;
+            document.getElementById('password-action-text').innerText = actionLabel || 'กรุณาใส่รหัสผ่านเพื่อแก้ไขหรือลบข้อมูล';
+            document.getElementById('password-error').classList.add('hidden');
+            const input = document.getElementById('action-password');
+            input.value = '';
+            document.getElementById('password-modal').classList.remove('hidden');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        window.toggleLock = function() {
+            if (isUnlocked()) {
+                sessionStorage.removeItem(AUTH_KEY);
+                updateLockButton();
+            } else {
+                requirePassword('กรุณาใส่รหัสผ่านเพื่อปลดล็อกการแก้ไข/ลบ', () => {});
+            }
+        };
+
+        window.closePasswordModal = function() {
+            pendingProtectedAction = null;
+            document.getElementById('password-modal').classList.add('hidden');
+        };
+
+        window.handlePasswordKey = function(event) {
+            if (event.key === 'Enter') window.confirmPassword();
+        };
+
+        window.confirmPassword = function() {
+            const val = document.getElementById('action-password').value;
+            if (val === ADMIN_PASSWORD) {
+                sessionStorage.setItem(AUTH_KEY, 'true');
+                updateLockButton();
+                const action = pendingProtectedAction;
+                pendingProtectedAction = null;
+                document.getElementById('password-modal').classList.add('hidden');
+                if (typeof action === 'function') action();
+            } else {
+                document.getElementById('password-error').classList.remove('hidden');
+                document.getElementById('action-password').value = '';
+                document.getElementById('action-password').focus();
+            }
+        };
 
         const escapeHtml = (str = '') => String(str)
             .replace(/&/g, '&amp;')
@@ -253,28 +353,30 @@
             }
         };
 
-        // Edit Modal Functions
+        // Edit Modal Functions (Protected)
         window.openEditModal = function(id) {
             const sign = allSigns.find(s => s.id === id);
             if (!sign) return;
 
-            document.getElementById('edit-id').value = sign.id;
-            document.getElementById('edit-shop-name').value = sign.shopName || '';
-            document.getElementById('edit-width').value = sign.widthM !== undefined ? Number(sign.widthM).toFixed(2) : '';
-            document.getElementById('edit-height').value = sign.heightM !== undefined ? Number(sign.heightM).toFixed(2) : '';
-            document.getElementById('edit-type').value = String(sign.taxType || '1');
-            document.getElementById('edit-style').value = sign.signStyle || 'general';
-            document.getElementById('edit-details').value = sign.details || '';
+            requirePassword(`ใส่รหัสผ่านเพื่อแก้ไข "${sign.shopName || 'รายการนี้'}"`, () => {
+                document.getElementById('edit-id').value = sign.id;
+                document.getElementById('edit-shop-name').value = sign.shopName || '';
+                document.getElementById('edit-width').value = sign.widthM !== undefined ? Number(sign.widthM).toFixed(2) : '';
+                document.getElementById('edit-height').value = sign.heightM !== undefined ? Number(sign.heightM).toFixed(2) : '';
+                document.getElementById('edit-type').value = String(sign.taxType || '1');
+                document.getElementById('edit-style').value = sign.signStyle || 'general';
+                document.getElementById('edit-details').value = sign.details || '';
 
-            if (sign.widthM && sign.heightM) {
-                window.recalcEditTax();
-            } else {
-                document.getElementById('edit-area').innerText = (Number(sign.areaSqM) || 0).toFixed(2);
-                document.getElementById('edit-tax').innerText = (Number(sign.taxAmount) || 0).toLocaleString('th-TH');
-            }
+                if (sign.widthM && sign.heightM) {
+                    window.recalcEditTax();
+                } else {
+                    document.getElementById('edit-area').innerText = (Number(sign.areaSqM) || 0).toFixed(2);
+                    document.getElementById('edit-tax').innerText = (Number(sign.taxAmount) || 0).toLocaleString('th-TH');
+                }
 
-            map.closePopup();
-            document.getElementById('edit-modal').classList.remove('hidden');
+                map.closePopup();
+                document.getElementById('edit-modal').classList.remove('hidden');
+            });
         };
 
         window.closeEditModal = function() {
@@ -293,6 +395,11 @@
         };
 
         window.saveEdit = async function() {
+            if (!isUnlocked()) {
+                requirePassword('ใส่รหัสผ่านเพื่อบันทึกการแก้ไข', () => window.saveEdit());
+                return;
+            }
+
             const id = document.getElementById('edit-id').value;
             const shopName = document.getElementById('edit-shop-name').value.trim();
             const widthM = parseFloat(document.getElementById('edit-width').value) || 0;
@@ -331,20 +438,22 @@
             }
         };
 
-        // Delete Function
-        window.deleteSign = async function(id) {
+        // Delete Function (Protected)
+        window.deleteSign = function(id) {
             const sign = allSigns.find(s => s.id === id);
             if (!sign) return;
 
-            const confirmed = confirm(`ยืนยันการลบรายการ "${sign.shopName || 'ไม่ระบุชื่อ'}" ใช่หรือไม่?\n(ลบแล้วไม่สามารถกู้คืนได้)`);
-            if (!confirmed) return;
+            requirePassword(`ใส่รหัสผ่านเพื่อลบ "${sign.shopName || 'รายการนี้'}"`, async () => {
+                const confirmed = confirm(`ยืนยันการลบรายการ "${sign.shopName || 'ไม่ระบุชื่อ'}" ใช่หรือไม่?\n(ลบแล้วไม่สามารถกู้คืนได้)`);
+                if (!confirmed) return;
 
-            try {
-                map.closePopup();
-                await remove(ref(db, `signs/${id}`));
-            } catch (error) {
-                alert('ลบไม่สำเร็จ: ' + error.message);
-            }
+                try {
+                    map.closePopup();
+                    await remove(ref(db, `signs/${id}`));
+                } catch (error) {
+                    alert('ลบไม่สำเร็จ: ' + error.message);
+                }
+            });
         };
 
         window.applyFilter = function() {
