@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ระบบคำนวณภาษีป้าย AI (Responsive)</title>
+    <title>ระบบคำนวณภาษีป้าย</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,10 +25,10 @@
         }
         .handle {
             position: absolute;
-            width: 32px;
-            height: 32px;
-            margin-left: -16px;
-            margin-top: -16px;
+            width: 34px;
+            height: 34px;
+            margin-left: -17px;
+            margin-top: -17px;
             border-radius: 9999px;
             display: flex;
             align-items: center;
@@ -40,8 +40,8 @@
         .handle:active { cursor: grabbing; transform: scale(1.15); }
         .handle-box::after {
             content: '';
-            width: 15px;
-            height: 15px;
+            width: 16px;
+            height: 16px;
             border-radius: 9999px;
             background: #22d3ee;
             border: 2px solid #0f172a;
@@ -83,8 +83,8 @@
     <header class="sticky top-0 z-30 w-full bg-slate-950/90 backdrop-blur border-b border-slate-800/80">
         <div class="w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-3">
             <div>
-                <h1 class="text-xl sm:text-2xl font-bold text-amber-400 leading-tight tracking-wide">TAX SCAN PRO</h1>
-                <p class="text-[11px] sm:text-xs text-slate-400">วัดขนาดและประเมินภาษีป้าย</p>
+                <h1 class="text-xl sm:text-2xl font-bold text-amber-400 leading-tight tracking-wide">ระบบคำนวณภาษีป้าย</h1>
+                <p class="text-[11px] sm:text-xs text-slate-400">วัดขนาดและประเมินภาษีป้าย 081-7396280</p>
             </div>
             <button type="button" onclick="refreshGPS()" id="location-status"
                 class="text-[11px] sm:text-xs bg-slate-900 px-3.5 py-2 rounded-full border border-slate-700 flex items-center gap-1.5 active:bg-slate-800 shrink-0">
@@ -101,7 +101,7 @@
             <section class="md:col-span-7 bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-800 space-y-3.5">
                 <div class="flex items-center justify-between">
                     <label class="text-xs sm:text-sm font-semibold text-amber-400">📸 ถ่ายภาพและวัดขอบป้าย</label>
-                    <span id="measure-badge" class="text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hidden">พร้อมลากปรับ</span>
+                    <span id="measure-badge" class="text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hidden">ลากเอียงได้ 4 มุม</span>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
@@ -115,7 +115,7 @@
                     </label>
                 </div>
 
-                <!-- Placeholder when no image yet (Tablet friendly) -->
+                <!-- Placeholder when no image yet -->
                 <div id="empty-image-hint" class="border-2 border-dashed border-slate-800 rounded-xl py-10 sm:py-16 px-4 text-center space-y-2 bg-slate-950/50">
                     <div class="text-3xl sm:text-4xl opacity-60">🖼️</div>
                     <p class="text-xs sm:text-sm text-slate-400">กดปุ่ม <span class="text-amber-400 font-semibold">ถ่ายรูปป้าย</span> หรือ <span class="text-slate-200 font-semibold">เลือกจากคลัง</span> เพื่อเริ่มวัดขนาดบนหน้าจอ</p>
@@ -124,26 +124,38 @@
                 <!-- Interactive Stage -->
                 <div id="image-wrapper" class="hidden space-y-3">
                     <p class="text-[11px] sm:text-xs text-slate-300 bg-slate-950 px-3 py-2 rounded-lg border border-slate-800 leading-snug">
-                        💡 ลาก <span class="text-cyan-400 font-bold">จุดสีฟ้า 4 มุม</span> ให้ตรงขอบแผ่นป้าย
+                        💡 ลาก <span class="text-cyan-400 font-bold">จุดสีฟ้า 4 มุมได้อย่างอิสระ</span> เพื่อเอียงเส้นให้ตรงมุมเอียงของขอบป้าย
                         <span id="ref-hint" class="hidden">และลาก <span class="text-yellow-400 font-bold">เส้นสีเหลือง</span> ทาบวัตถุอ้างอิง</span>
                     </p>
 
                     <div id="measure-stage" class="relative w-full rounded-xl overflow-hidden bg-black border border-slate-700">
                         <img id="preview-image" class="w-full h-auto max-h-[65dvh] object-contain mx-auto block pointer-events-none select-none" alt="Sign Preview">
 
-                        <!-- SVG Overlay for box & reference line -->
+                        <!-- SVG Overlay for skewable polygon & reference line -->
                         <svg id="overlay-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10">
-                            <rect id="sign-rect" fill="rgba(34, 211, 238, 0.16)" stroke="#22d3ee" stroke-width="2.5"></rect>
+                            <polygon id="sign-poly" fill="rgba(34, 211, 238, 0.18)" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"></polygon>
+                            <!-- Diagonal guide lines for perspective visual aid -->
+                            <line id="diag-1" stroke="rgba(34, 211, 238, 0.35)" stroke-width="1" stroke-dasharray="4,4"></line>
+                            <line id="diag-2" stroke="rgba(34, 211, 238, 0.35)" stroke-width="1" stroke-dasharray="4,4"></line>
+
                             <line id="ref-line" stroke="#facc15" stroke-width="3" stroke-dasharray="6,4" class="hidden"></line>
-                            <text id="box-dim-label" fill="#cffafe" font-size="13" font-weight="700" text-anchor="middle" style="text-shadow:0 1px 4px #000;"></text>
+
+                            <!-- Edge length labels -->
+                            <text id="lbl-top" fill="#67e8f9" font-size="11" font-weight="600" text-anchor="middle" style="text-shadow:0 1px 4px #000;"></text>
+                            <text id="lbl-bottom" fill="#67e8f9" font-size="11" font-weight="600" text-anchor="middle" style="text-shadow:0 1px 4px #000;"></text>
+                            <text id="lbl-left" fill="#67e8f9" font-size="11" font-weight="600" text-anchor="middle" style="text-shadow:0 1px 4px #000;"></text>
+                            <text id="lbl-right" fill="#67e8f9" font-size="11" font-weight="600" text-anchor="middle" style="text-shadow:0 1px 4px #000;"></text>
+
+                            <!-- Center dimension summary -->
+                            <text id="box-dim-label" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle" style="text-shadow:0 2px 6px #000, 0 0 3px #0f172a;"></text>
                             <text id="ref-dim-label" fill="#fef08a" font-size="12" font-weight="700" text-anchor="middle" class="hidden" style="text-shadow:0 1px 4px #000;"></text>
                         </svg>
 
-                        <!-- 4 Corner Handles for Sign Box -->
-                        <div id="h-tl" class="handle handle-box" data-role="tl"></div>
-                        <div id="h-tr" class="handle handle-box" data-role="tr"></div>
-                        <div id="h-bl" class="handle handle-box" data-role="bl"></div>
-                        <div id="h-br" class="handle handle-box" data-role="br"></div>
+                        <!-- 4 Independent Corner Handles for Sign Polygon -->
+                        <div id="h-tl" class="handle handle-box" data-role="tl" title="มุมบนซ้าย"></div>
+                        <div id="h-tr" class="handle handle-box" data-role="tr" title="มุมบนขวา"></div>
+                        <div id="h-br" class="handle handle-box" data-role="br" title="มุมล่างขวา"></div>
+                        <div id="h-bl" class="handle handle-box" data-role="bl" title="มุมล่างซ้าย"></div>
 
                         <!-- 2 Handles for Reference Line -->
                         <div id="h-r1" class="handle handle-ref hidden" data-role="r1"></div>
@@ -199,9 +211,9 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 px-1">
-                        <span id="calc-meta">สเกลคำนวณ: -</span>
-                        <button type="button" onclick="resetBox()" class="text-amber-400 underline font-semibold">รีเซ็ตกรอบ</button>
+                    <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 px-1 gap-2">
+                        <span id="calc-meta" class="truncate">สเกลคำนวณ: -</span>
+                        <button type="button" onclick="resetBox()" class="text-amber-400 underline font-semibold shrink-0">รีเซ็ตกรอบ</button>
                     </div>
                 </div>
             </section>
@@ -222,13 +234,13 @@
                 <section class="bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-800 space-y-3.5">
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-400 mb-1">กว้าง (เมตร)</label>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">กว้างเฉลี่ย (เมตร)</label>
                             <input type="number" inputmode="decimal" id="width" oninput="calculateTax()"
                                 class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-cyan-300 font-mono text-center text-xl font-bold focus:outline-none focus:border-cyan-400"
                                 placeholder="0.00" step="0.01">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-400 mb-1">สูง/ยาว (เมตร)</label>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">สูง/ยาวเฉลี่ย (เมตร)</label>
                             <input type="number" inputmode="decimal" id="height" oninput="calculateTax()"
                                 class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-cyan-300 font-mono text-center text-xl font-bold focus:outline-none focus:border-cyan-400"
                                 placeholder="0.00" step="0.01">
@@ -322,10 +334,15 @@
         let calibrationMode = 'fov'; // 'fov' | 'ref'
         let cameraHfovDeg = 69;
 
-        // Normalized coordinates (0..1) relative to stage width/height
+        // 4 independent normalized corner points (0..1) so edges can be tilted/skewed freely
         const state = {
-            box: { x1: 0.15, y1: 0.2, x2: 0.85, y2: 0.72 },
-            ref: { x1: 0.2, y1: 0.85, x2: 0.5, y2: 0.85 }
+            corners: {
+                tl: { x: 0.15, y: 0.22 },
+                tr: { x: 0.85, y: 0.22 },
+                br: { x: 0.85, y: 0.72 },
+                bl: { x: 0.15, y: 0.72 }
+            },
+            ref: { x1: 0.2, y1: 0.85, x2: 0.55, y2: 0.85 }
         };
 
         // Password Session
@@ -391,7 +408,12 @@
         };
 
         window.resetBox = function() {
-            state.box = { x1: 0.15, y1: 0.2, x2: 0.85, y2: 0.72 };
+            state.corners = {
+                tl: { x: 0.15, y: 0.22 },
+                tr: { x: 0.85, y: 0.22 },
+                br: { x: 0.85, y: 0.72 },
+                bl: { x: 0.15, y: 0.72 }
+            };
             state.ref = { x1: 0.2, y1: 0.84, x2: 0.55, y2: 0.84 };
             renderOverlayAndCalculate();
         };
@@ -452,7 +474,7 @@
             renderOverlayAndCalculate();
         };
 
-        // Dragging Logic (Pointer Events for touch & mouse)
+        // Free-form 4-point Dragging Logic (Pointer Events for touch & mouse)
         let activeRole = null;
         document.querySelectorAll('.handle').forEach(handle => {
             handle.addEventListener('pointerdown', (e) => {
@@ -466,20 +488,10 @@
                 if (!rect.width || !rect.height) return;
                 const nx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
                 const ny = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
-                const minGap = 0.04;
 
-                if (activeRole === 'tl') {
-                    state.box.x1 = Math.min(nx, state.box.x2 - minGap);
-                    state.box.y1 = Math.min(ny, state.box.y2 - minGap);
-                } else if (activeRole === 'tr') {
-                    state.box.x2 = Math.max(nx, state.box.x1 + minGap);
-                    state.box.y1 = Math.min(ny, state.box.y2 - minGap);
-                } else if (activeRole === 'bl') {
-                    state.box.x1 = Math.min(nx, state.box.x2 - minGap);
-                    state.box.y2 = Math.max(ny, state.box.y1 + minGap);
-                } else if (activeRole === 'br') {
-                    state.box.x2 = Math.max(nx, state.box.x1 + minGap);
-                    state.box.y2 = Math.max(ny, state.box.y1 + minGap);
+                if (['tl', 'tr', 'br', 'bl'].includes(activeRole)) {
+                    state.corners[activeRole].x = nx;
+                    state.corners[activeRole].y = ny;
                 } else if (activeRole === 'r1') {
                     state.ref.x1 = nx;
                     state.ref.y1 = ny;
@@ -499,29 +511,37 @@
             const stageH = rect.height;
             if (!stageW || !stageH) return;
 
-            const bx1 = state.box.x1 * stageW;
-            const by1 = state.box.y1 * stageH;
-            const bx2 = state.box.x2 * stageW;
-            const by2 = state.box.y2 * stageH;
-            const bwPx = Math.abs(bx2 - bx1);
-            const bhPx = Math.abs(by2 - by1);
+            const toPx = (pt) => ({ x: pt.x * stageW, y: pt.y * stageH });
+            const tl = toPx(state.corners.tl);
+            const tr = toPx(state.corners.tr);
+            const br = toPx(state.corners.br);
+            const bl = toPx(state.corners.bl);
 
-            const svgRect = document.getElementById('sign-rect');
-            svgRect.setAttribute('x', bx1);
-            svgRect.setAttribute('y', by1);
-            svgRect.setAttribute('width', bwPx);
-            svgRect.setAttribute('height', bhPx);
+            // Draw tilted 4-point polygon
+            const poly = document.getElementById('sign-poly');
+            poly.setAttribute('points', `${tl.x},${tl.y} ${tr.x},${tr.y} ${br.x},${br.y} ${bl.x},${bl.y}`);
 
+            // Draw diagonals
+            const d1 = document.getElementById('diag-1');
+            d1.setAttribute('x1', tl.x); d1.setAttribute('y1', tl.y);
+            d1.setAttribute('x2', br.x); d1.setAttribute('y2', br.y);
+
+            const d2 = document.getElementById('diag-2');
+            d2.setAttribute('x1', tr.x); d2.setAttribute('y1', tr.y);
+            d2.setAttribute('x2', bl.x); d2.setAttribute('y2', bl.y);
+
+            // Position corner handles
             const setPos = (id, x, y) => {
                 const el = document.getElementById(id);
                 el.style.left = `${x}px`;
                 el.style.top = `${y}px`;
             };
-            setPos('h-tl', bx1, by1);
-            setPos('h-tr', bx2, by1);
-            setPos('h-bl', bx1, by2);
-            setPos('h-br', bx2, by2);
+            setPos('h-tl', tl.x, tl.y);
+            setPos('h-tr', tr.x, tr.y);
+            setPos('h-br', br.x, br.y);
+            setPos('h-bl', bl.x, bl.y);
 
+            // Calculate scale (meters per pixel)
             let metersPerPx = 0;
             let metaText = '';
 
@@ -557,12 +577,38 @@
                 metaText = `เทียบอ้างอิง ${refLenMeters.toFixed(2)} ม. (${Math.round(refLenPx)} px)`;
             }
 
-            const realW = bwPx * metersPerPx;
-            const realH = bhPx * metersPerPx;
+            // Compute actual Euclidean pixel length of all 4 edges (handles tilted edges accurately)
+            const topPx = Math.hypot(tr.x - tl.x, tr.y - tl.y);
+            const bottomPx = Math.hypot(br.x - bl.x, br.y - bl.y);
+            const leftPx = Math.hypot(bl.x - tl.x, bl.y - tl.y);
+            const rightPx = Math.hypot(br.x - tr.x, br.y - tr.y);
 
+            const topM = topPx * metersPerPx;
+            const bottomM = bottomPx * metersPerPx;
+            const leftM = leftPx * metersPerPx;
+            const rightM = rightPx * metersPerPx;
+
+            const realW = (topM + bottomM) / 2;
+            const realH = (leftM + rightM) / 2;
+
+            // Update edge midpoint labels
+            const setEdgeLabel = (id, p1, p2, text, offsetY = 0, offsetX = 0) => {
+                const el = document.getElementById(id);
+                el.setAttribute('x', (p1.x + p2.x) / 2 + offsetX);
+                el.setAttribute('y', (p1.y + p2.y) / 2 + offsetY);
+                el.textContent = text;
+            };
+            setEdgeLabel('lbl-top', tl, tr, `${topM.toFixed(2)}ม.`, -8, 0);
+            setEdgeLabel('lbl-bottom', bl, br, `${bottomM.toFixed(2)}ม.`, 16, 0);
+            setEdgeLabel('lbl-left', tl, bl, `${leftM.toFixed(2)}ม.`, 4, -22);
+            setEdgeLabel('lbl-right', tr, br, `${rightM.toFixed(2)}ม.`, 4, 22);
+
+            // Center dimension label at centroid
+            const cx = (tl.x + tr.x + br.x + bl.x) / 4;
+            const cy = (tl.y + tr.y + br.y + bl.y) / 4;
             const boxLabel = document.getElementById('box-dim-label');
-            boxLabel.setAttribute('x', (bx1 + bx2) / 2);
-            boxLabel.setAttribute('y', Math.max(16, by1 - 8));
+            boxLabel.setAttribute('x', cx);
+            boxLabel.setAttribute('y', cy + 5);
             boxLabel.textContent = `${realW.toFixed(2)} × ${realH.toFixed(2)} ม.`;
 
             document.getElementById('calc-meta').innerText = metaText;
