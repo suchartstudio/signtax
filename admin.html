@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <title>Admin Panel - จัดการสาขาและสิทธิ์ผู้ใช้</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Chakra Petch', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-[100dvh]">
+
+    <!-- Admin Login Gate -->
+    <div id="login-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-5">
+        <div class="bg-slate-900 border border-slate-700 p-7 rounded-2xl shadow-2xl w-full max-w-sm space-y-5 text-center">
+            <div>
+                <div class="text-4xl mb-2">🛡️</div>
+                <h1 class="text-xl font-bold text-amber-400">TAX SCAN ADMIN</h1>
+                <p class="text-xs text-slate-400 mt-1">ระบบจัดการหน่วยงานสาขาและสิทธิ์ผู้ใช้งาน</p>
+            </div>
+            <div class="space-y-2.5 text-left">
+                <input type="text" id="admin-user" placeholder="ชื่อผู้ใช้ (เว้นว่างได้หากใช้รหัสหลัก)"
+                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-amber-400">
+                <input type="password" id="admin-pass" onkeydown="if(event.key==='Enter') adminLogin()" placeholder="รหัสผ่าน Admin"
+                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-amber-400">
+            </div>
+            <p id="login-err" class="text-xs text-rose-400 hidden">❌ ชื่อผู้ใช้หรือรหัสผ่านไม่มีสิทธิ์ Admin</p>
+            <button onclick="adminLogin()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3.5 rounded-xl text-base transition">
+                เข้าสู่ระบบผู้ดูแล
+            </button>
+        </div>
+    </div>
+
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold text-amber-400">🛡️ ศูนย์ควบคุมระบบย่อย (Super Admin)</h1>
+                <p class="text-[11px] text-slate-400">สร้างสาขา • กำหนดสิทธิ์เข้าใช้งาน • ควบคุมสถานะหน้าเว็บย่อย</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="dashboard.html?branch=all" class="text-xs bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 px-3 py-2 rounded-xl font-semibold">
+                    🗺️ ดูแผนที่รวมทุกสาขา
+                </a>
+                <button onclick="adminLogout()" class="text-xs bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 px-3 py-2 rounded-xl font-semibold">
+                    ออกจากระบบ
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+        <!-- Summary KPI -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <p class="text-xs text-slate-400">หน่วยงานสาขาทั้งหมด</p>
+                <p id="kpi-branches" class="text-2xl font-bold font-mono text-amber-400 mt-1">0</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <p class="text-xs text-slate-400">สาขาที่เปิดใช้งาน</p>
+                <p id="kpi-active-branches" class="text-2xl font-bold font-mono text-emerald-400 mt-1">0</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <p class="text-xs text-slate-400">ผู้ใช้งานทั้งหมด</p>
+                <p id="kpi-users" class="text-2xl font-bold font-mono text-cyan-400 mt-1">0</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <p class="text-xs text-slate-400">ยอดภาษีรวมทุกสาขา (บาท)</p>
+                <p id="kpi-total-tax" class="text-2xl font-bold font-mono text-white mt-1">0</p>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex gap-2 bg-slate-900 p-1 rounded-2xl border border-slate-800 w-fit">
+            <button id="tab-branches" onclick="switchTab('branches')" class="px-4 py-2 rounded-xl text-sm font-bold bg-amber-400 text-slate-950 transition">
+                🏢 จัดการหน่วยงานสาขา
+            </button>
+            <button id="tab-users" onclick="switchTab('users')" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition">
+                👥 จัดการผู้ใช้งาน & สิทธิ์
+            </button>
+        </div>
+
+        <!-- Branches Panel -->
+        <section id="panel-branches" class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-base font-bold text-slate-200">รายการหน่วยงานสาขา (Sub-Systems)</h2>
+                <button onclick="openBranchModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm px-4 py-2 rounded-xl">
+                    ➕ สร้างหน่วยงานสาขาใหม่
+                </button>
+            </div>
+            <div id="branches-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+        </section>
+
+        <!-- Users Panel -->
+        <section id="panel-users" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-base font-bold text-slate-200">รายการผู้ใช้งานและสิทธิ์การเข้าถึงสาขา</h2>
+                <button onclick="openUserModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm px-4 py-2 rounded-xl">
+                    ➕ เพิ่มผู้ใช้งานใหม่
+                </button>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto">
+                <table class="w-full text-sm text-left min-w-[700px]">
+                    <thead class="bg-slate-950/80 text-xs text-slate-400 border-b border-slate-800">
+                        <tr>
+                            <th class="px-4 py-3">ชื่อผู้ใช้ / ชื่อจริง</th>
+                            <th class="px-4 py-3">บทบาท</th>
+                            <th class="px-4 py-3">สาขาที่มีสิทธิ์เข้า</th>
+                            <th class="px-4 py-3">สิทธิ์จัดการข้อมูล</th>
+                            <th class="px-4 py-3">สถานะ</th>
+                            <th class="px-4 py-3 text-right">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-tbody" class="divide-y divide-slate-800/80"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Branch Modal -->
+    <div id="branch-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h3 id="branch-modal-title" class="text-base font-bold text-amber-400">สร้างหน่วยงานสาขา</h3>
+                <button onclick="closeBranchModal()" class="text-slate-400 hover:text-white text-xl leading-none px-1">×</button>
+            </div>
+            <input type="hidden" id="branch-edit-id">
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">รหัสสาขา (ภาษาอังกฤษ/ตัวเลข เช่น banped) *</label>
+                    <input type="text" id="branch-code" placeholder="เช่น banped, branch01"
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-cyan-300 font-mono focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">ชื่อหน่วยงาน / สาขา *</label>
+                    <input type="text" id="branch-name" placeholder="เช่น เทศบาลตำบลบ้านเป็ด"
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">หมายเหตุ / พื้นที่รับผิดชอบ</label>
+                    <input type="text" id="branch-note" placeholder="ระบุรายละเอียดเพิ่มเติม..."
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <label class="flex items-center gap-2 text-sm text-slate-200 cursor-pointer pt-1">
+                    <input type="checkbox" id="branch-active" checked class="w-4 h-4 accent-emerald-500">
+                    <span>เปิดใช้งานหน้าเว็บย่อยสาขานี้</span>
+                </label>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+                <button onclick="closeBranchModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold">ยกเลิก</button>
+                <button onclick="saveBranch()" class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold">💾 บันทึกสาขา</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div id="user-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h3 id="user-modal-title" class="text-base font-bold text-amber-400">เพิ่มผู้ใช้งาน</h3>
+                <button onclick="closeUserModal()" class="text-slate-400 hover:text-white text-xl leading-none px-1">×</button>
+            </div>
+            <input type="hidden" id="user-edit-id">
+            <div class="space-y-3">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Username *</label>
+                        <input type="text" id="user-username" placeholder="user01"
+                            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-cyan-300 font-mono focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">รหัสผ่าน *</label>
+                        <input type="text" id="user-password" placeholder="กำหนดรหัสผ่าน"
+                            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-amber-400">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">ชื่อ-นามสกุล / ตำแหน่ง</label>
+                    <input type="text" id="user-fullname" placeholder="เช่น นายสมชาย (เจ้าหน้าที่ภาคสนาม)"
+                        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">บทบาท (Role)</label>
+                    <select id="user-role" onchange="toggleBranchPicker()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-amber-400 font-bold focus:outline-none">
+                        <option value="staff">User สาขา (เข้าได้เฉพาะสาขาที่เลือก)</option>
+                        <option value="admin">Admin (เข้าได้ทุกสาขา + จัดการระบบ)</option>
+                    </select>
+                </div>
+                <div id="branch-picker-wrap">
+                    <label class="block text-xs text-slate-400 mb-1.5">สาขาที่อนุญาตให้เข้าใช้งาน</label>
+                    <div id="branch-checkboxes" class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-1.5 max-h-36 overflow-y-auto text-xs"></div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="user-can-edit" checked class="w-4 h-4 accent-amber-400">
+                        <span>อนุญาตให้แก้ไขรายการป้าย</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="user-can-delete" class="w-4 h-4 accent-rose-500">
+                        <span>อนุญาตให้ลบรายการป้าย</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer pt-1 border-t border-slate-800">
+                        <input type="checkbox" id="user-active" checked class="w-4 h-4 accent-emerald-500">
+                        <span>เปิดใช้งานบัญชีนี้</span>
+                    </label>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+                <button onclick="closeUserModal()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold">ยกเลิก</button>
+                <button onclick="saveUser()" class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold">💾 บันทึกผู้ใช้</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, set, update, remove, push, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDMptdLpLEdbeVFKZj82M0gyoV2m_2y5Pk",
+            authDomain: "suchartstudio-9a78d.firebaseapp.com",
+            databaseURL: "https://suchartstudio-9a78d-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "suchartstudio-9a78d",
+            storageBucket: "suchartstudio-9a78d.firebasestorage.app",
+            messagingSenderId: "953369646185",
+            appId: "1:953369646185:web:52f28794230516ad6ebef8",
+            measurementId: "G-KL3R2F7W6E"
+        };
+
+        const MASTER_PASS = '878556';
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let branchesMap = {};
+        let usersMap = {};
+        let branchStats = {};
+
+        const esc = (s = '') => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        const sanitizeCode = (s = '') => s.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+
+        // Session Auth
+        if (sessionStorage.getItem('super_admin_auth') === 'true') {
+            document.getElementById('login-screen').classList.add('hidden');
+        }
+
+        window.adminLogin = async function() {
+            const u = document.getElementById('admin-user').value.trim();
+            const p = document.getElementById('admin-pass').value;
+            const err = document.getElementById('login-err');
+
+            if (p === MASTER_PASS && !u) {
+                sessionStorage.setItem('super_admin_auth', 'true');
+                document.getElementById('login-screen').classList.add('hidden');
+                return;
+            }
+            const snap = await get(ref(db, 'users'));
+            const users = snap.val() || {};
+            const matched = Object.values(users).find(x =>
+                x.active !== false && x.role === 'admin' && x.username === u && String(x.password) === p
+            );
+            if (matched) {
+                sessionStorage.setItem('super_admin_auth', 'true');
+                document.getElementById('login-screen').classList.add('hidden');
+            } else {
+                err.classList.remove('hidden');
+            }
+        };
+
+        window.adminLogout = function() {
+            sessionStorage.removeItem('super_admin_auth');
+            location.reload();
+        };
+
+        window.switchTab = function(tab) {
+            const pb = document.getElementById('panel-branches');
+            const pu = document.getElementById('panel-users');
+            const tb = document.getElementById('tab-branches');
+            const tu = document.getElementById('tab-users');
+            if (tab === 'branches') {
+                pb.classList.remove('hidden'); pu.classList.add('hidden');
+                tb.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-amber-400 text-slate-950 transition';
+                tu.className = 'px-4 py-2 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition';
+            } else {
+                pu.classList.remove('hidden'); pb.classList.add('hidden');
+                tu.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-amber-400 text-slate-950 transition';
+                tb.className = 'px-4 py-2 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition';
+            }
+        };
+
+        // Realtime Listeners
+        onValue(ref(db, 'branches'), (snap) => {
+            branchesMap = snap.val() || {};
+            renderBranches();
+            renderUsers();
+            updateKPIs();
+        });
+
+        onValue(ref(db, 'users'), (snap) => {
+            usersMap = snap.val() || {};
+            renderUsers();
+            updateKPIs();
+        });
+
+        onValue(ref(db, 'signs_by_branch'), (snap) => {
+            const data = snap.val() || {};
+            branchStats = {};
+            Object.entries(data).forEach(([bId, signsObj]) => {
+                const list = Object.values(signsObj || {});
+                branchStats[bId] = {
+                    count: list.length,
+                    revenue: list.reduce((sum, s) => sum + (Number(s.taxAmount) || 0), 0)
+                };
+            });
+            renderBranches();
+            updateKPIs();
+        });
+
+        function updateKPIs() {
+            const bList = Object.values(branchesMap);
+            const activeCount = bList.filter(b => b.active !== false).length;
+            const totalTax = Object.values(branchStats).reduce((s, x) => s + x.revenue, 0);
+
+            document.getElementById('kpi-branches').innerText = bList.length;
+            document.getElementById('kpi-active-branches').innerText = activeCount;
+            document.getElementById('kpi-users').innerText = Object.keys(usersMap).length;
+            document.getElementById('kpi-total-tax').innerText = totalTax.toLocaleString('th-TH');
+        }
+
+        function getBaseUrl() {
+            return location.href.substring(0, location.href.lastIndexOf('/') + 1);
+        }
+
+        window.copyText = function(text, label) {
+            navigator.clipboard.writeText(text).then(() => alert(`คัดลอกลิงก์${label}แล้ว:\n${text}`));
+        };
+
+        function renderBranches() {
+            const grid = document.getElementById('branches-grid');
+            const entries = Object.entries(branchesMap);
+            if (!entries.length) {
+                grid.innerHTML = `<div class="col-span-full bg-slate-900 border border-dashed border-slate-700 rounded-2xl p-10 text-center text-sm text-slate-400">ยังไม่มีหน่วยงานสาขา กดปุ่ม <strong class="text-emerald-400">สร้างหน่วยงานสาขาใหม่</strong> เพื่อเริ่มต้น</div>`;
+                return;
+            }
+            const base = getBaseUrl();
+            grid.innerHTML = entries.map(([id, b]) => {
+                const active = b.active !== false;
+                const st = branchStats[id] || { count: 0, revenue: 0 };
+                const idxUrl = `${base}index.html?branch=${encodeURIComponent(id)}`;
+                const dashUrl = `${base}dashboard.html?branch=${encodeURIComponent(id)}`;
+                return `
+                    <div class="bg-slate-900 border ${active ? 'border-slate-800' : 'border-rose-500/40'} rounded-2xl p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-amber-400 text-base truncate">${esc(b.name)}</span>
+                                </div>
+                                <p class="text-[11px] font-mono text-cyan-300 mt-0.5">?branch=${esc(id)}</p>
+                            </div>
+                            <button onclick="toggleBranchActive('${esc(id)}', ${!active})"
+                                class="text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0 ${active ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">
+                                ${active ? '● เปิดใช้งาน' : '● ปิดชั่วคราว'}
+                            </button>
+                        </div>
+
+                        ${b.note ? `<p class="text-xs text-slate-400">${esc(b.note)}</p>` : ''}
+
+                        <div class="grid grid-cols-2 gap-2 bg-slate-950 rounded-xl p-2.5 border border-slate-800 text-xs">
+                            <div>
+                                <span class="text-slate-400 block text-[10px]">จำนวนป้าย</span>
+                                <span class="font-mono font-bold text-emerald-400">${st.count} รายการ</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[10px]">ยอดภาษีรวม</span>
+                                <span class="font-mono font-bold text-amber-400">${st.revenue.toLocaleString('th-TH')} บ.</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="flex gap-1">
+                                <a href="${idxUrl}" target="_blank" class="flex-1 text-center bg-slate-800 hover:bg-slate-700 py-2 rounded-lg font-semibold">📐 หน้าบันทึก</a>
+                                <button onclick="copyText('${idxUrl}', 'หน้าบันทึก')" title="คัดลอกลิงก์" class="px-2.5 bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700">📋</button>
+                            </div>
+                            <div class="flex gap-1">
+                                <a href="${dashUrl}" target="_blank" class="flex-1 text-center bg-slate-800 hover:bg-slate-700 py-2 rounded-lg font-semibold">🗺️ Dashboard</a>
+                                <button onclick="copyText('${dashUrl}', 'หน้า Dashboard')" title="คัดลอกลิงก์" class="px-2.5 bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700">📋</button>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end gap-1.5 pt-2 border-t border-slate-800">
+                            <button onclick="openBranchModal('${esc(id)}')" class="w-8 h-8 flex items-center justify-center rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs" title="แก้ไขสาขา">✏️</button>
+                            <button onclick="deleteBranch('${esc(id)}')" class="w-8 h-8 flex items-center justify-center rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs" title="ลบสาขา">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Branch CRUD
+        window.openBranchModal = function(id = '') {
+            document.getElementById('branch-edit-id').value = id;
+            const codeEl = document.getElementById('branch-code');
+            if (id && branchesMap[id]) {
+                const b = branchesMap[id];
+                document.getElementById('branch-modal-title').innerText = '✏️ แก้ไขหน่วยงานสาขา';
+                codeEl.value = id;
+                codeEl.disabled = true;
+                document.getElementById('branch-name').value = b.name || '';
+                document.getElementById('branch-note').value = b.note || '';
+                document.getElementById('branch-active').checked = b.active !== false;
+            } else {
+                document.getElementById('branch-modal-title').innerText = '➕ สร้างหน่วยงานสาขาใหม่';
+                codeEl.value = '';
+                codeEl.disabled = false;
+                document.getElementById('branch-name').value = '';
+                document.getElementById('branch-note').value = '';
+                document.getElementById('branch-active').checked = true;
+            }
+            document.getElementById('branch-modal').classList.remove('hidden');
+        };
+        window.closeBranchModal = () => document.getElementById('branch-modal').classList.add('hidden');
+
+        window.saveBranch = async function() {
+            const editId = document.getElementById('branch-edit-id').value;
+            const code = editId || sanitizeCode(document.getElementById('branch-code').value);
+            const name = document.getElementById('branch-name').value.trim();
+            const note = document.getElementById('branch-note').value.trim();
+            const active = document.getElementById('branch-active').checked;
+
+            if (!code) return alert('กรุณากรอกรหัสสาขา (ภาษาอังกฤษ/ตัวเลข)');
+            if (!name) return alert('กรุณากรอกชื่อหน่วยงาน/สาขา');
+            if (!editId && branchesMap[code]) return alert('รหัสสาขานี้มีอยู่แล้ว');
+
+            await update(ref(db, `branches/${code}`), {
+                code, name, note, active,
+                updatedAt: Date.now(),
+                ...(!editId ? { createdAt: Date.now() } : {})
+            });
+            window.closeBranchModal();
+        };
+
+        window.toggleBranchActive = (id, state) => update(ref(db, `branches/${id}`), { active: state, updatedAt: Date.now() });
+
+        window.deleteBranch = async function(id) {
+            const b = branchesMap[id];
+            if (!b) return;
+            if (!confirm(`ยืนยันการลบสาขา "${b.name}" (${id})?\n(ข้อมูลป้ายใน signs_by_branch/${id} จะไม่ถูกลบอัตโนมัติเพื่อความปลอดภัย)`)) return;
+            await remove(ref(db, `branches/${id}`));
+        };
+
+        // Users Rendering & CRUD
+        function renderUsers() {
+            const tbody = document.getElementById('users-tbody');
+            const entries = Object.entries(usersMap);
+            if (!entries.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-500 text-xs">ยังไม่มีบัญชีผู้ใช้งาน</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = entries.map(([uid, u]) => {
+                const isAdmin = u.role === 'admin';
+                const allowed = isAdmin
+                    ? `<span class="text-amber-300 font-semibold text-xs">ทุกสาขา</span>`
+                    : Object.keys(u.branches || {}).filter(k => u.branches[k]).map(k =>
+                        `<span class="inline-block bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 px-2 py-0.5 rounded-md text-[10px] mr-1 mb-1">${esc(branchesMap[k]?.name || k)}</span>`
+                    ).join('') || `<span class="text-slate-500 text-xs">ยังไม่ระบุ</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-800/40">
+                        <td class="px-4 py-3">
+                            <div class="font-mono font-bold text-white">${esc(u.username)}</div>
+                            <div class="text-[11px] text-slate-400">${esc(u.fullName || '-')}</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="text-xs px-2 py-0.5 rounded-full font-bold ${isAdmin ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-300'}">${isAdmin ? 'ADMIN' : 'USER'}</span>
+                        </td>
+                        <td class="px-4 py-3">${allowed}</td>
+                        <td class="px-4 py-3 text-xs space-x-1">
+                            ${(isAdmin || u.canEdit) ? '<span class="text-amber-300">✏️ แก้ไข</span>' : ''}
+                            ${(isAdmin || u.canDelete) ? '<span class="text-rose-300">🗑️ ลบ</span>' : ''}
+                            ${(!isAdmin && !u.canEdit && !u.canDelete) ? '<span class="text-slate-500">บันทึก/ดูอย่างเดียว</span>' : ''}
+                        </td>
+                        <td class="px-4 py-3 text-xs font-bold ${u.active !== false ? 'text-emerald-400' : 'text-rose-400'}">
+                            ${u.active !== false ? '● ปกติ' : '● ระงับ'}
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                            <button onclick="openUserModal('${esc(uid)}')" class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs mr-1">✏️</button>
+                            <button onclick="deleteUser('${esc(uid)}')" class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.toggleBranchPicker = function() {
+            const role = document.getElementById('user-role').value;
+            document.getElementById('branch-picker-wrap').classList.toggle('hidden', role === 'admin');
+        };
+
+        window.openUserModal = function(uid = '') {
+            document.getElementById('user-edit-id').value = uid;
+            const u = uid ? usersMap[uid] : null;
+            document.getElementById('user-modal-title').innerText = u ? '✏️ แก้ไขผู้ใช้งาน' : '➕ เพิ่มผู้ใช้งานใหม่';
+            document.getElementById('user-username').value = u?.username || '';
+            document.getElementById('user-password').value = u?.password || '';
+            document.getElementById('user-fullname').value = u?.fullName || '';
+            document.getElementById('user-role').value = u?.role || 'staff';
+            document.getElementById('user-can-edit').checked = u ? Boolean(u.canEdit) : true;
+            document.getElementById('user-can-delete').checked = Boolean(u?.canDelete);
+            document.getElementById('user-active').checked = u ? u.active !== false : true;
+
+            const box = document.getElementById('branch-checkboxes');
+            const entries = Object.entries(branchesMap);
+            box.innerHTML = entries.length
+                ? entries.map(([bId, b]) => `
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="user-branch" value="${esc(bId)}" ${u?.branches?.[bId] ? 'checked' : ''} class="w-4 h-4 accent-cyan-400">
+                        <span>${esc(b.name)} <span class="text-slate-500 font-mono">(${esc(bId)})</span></span>
+                    </label>
+                `).join('')
+                : `<p class="text-slate-500">กรุณาสร้างสาขาก่อน</p>`;
+
+            window.toggleBranchPicker();
+            document.getElementById('user-modal').classList.remove('hidden');
+        };
+        window.closeUserModal = () => document.getElementById('user-modal').classList.add('hidden');
+
+        window.saveUser = async function() {
+            const uid = document.getElementById('user-edit-id').value;
+            const username = document.getElementById('user-username').value.trim();
+            const password = document.getElementById('user-password').value.trim();
+            const fullName = document.getElementById('user-fullname').value.trim();
+            const role = document.getElementById('user-role').value;
+            const canEdit = document.getElementById('user-can-edit').checked;
+            const canDelete = document.getElementById('user-can-delete').checked;
+            const active = document.getElementById('user-active').checked;
+
+            if (!username || !password) return alert('กรุณากรอก Username และรหัสผ่าน');
+            const dup = Object.entries(usersMap).find(([k, x]) => k !== uid && x.username === username);
+            if (dup) return alert('Username นี้ถูกใช้งานแล้ว');
+
+            const branches = {};
+            if (role !== 'admin') {
+                document.querySelectorAll('input[name="user-branch"]:checked').forEach(el => {
+                    branches[el.value] = true;
+                });
+            }
+
+            const payload = { username, password, fullName, role, branches, canEdit, canDelete, active, updatedAt: Date.now() };
+            if (uid) {
+                await update(ref(db, `users/${uid}`), payload);
+            } else {
+                await set(push(ref(db, 'users')), { ...payload, createdAt: Date.now() });
+            }
+            window.closeUserModal();
+        };
+
+        window.deleteUser = async function(uid) {
+            const u = usersMap[uid];
+            if (!u) return;
+            if (!confirm(`ยืนยันการลบผู้ใช้ "${u.username}"?`)) return;
+            await remove(ref(db, `users/${uid}`));
+        };
+    </script>
+</body>
+</html>
