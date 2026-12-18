@@ -3,6 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TAX SCAN">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="apple-touch-icon" href="./icon.svg">
     <title>รายงานภาษีป้าย (Dashboard)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +22,8 @@
             font-family: 'Chakra Petch', sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .leaflet-popup-content-wrapper {
             background: #0f172a;
             color: #f8fafc;
@@ -27,38 +36,58 @@
 </head>
 <body class="bg-slate-950 text-slate-100 flex flex-col h-[100dvh] overflow-hidden">
 
-    <!-- Top Summary Header -->
-    <header class="bg-slate-900 border-b border-slate-800 px-3.5 pt-3 pb-3 z-20 shrink-0 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-            <div>
-                <h1 class="text-lg font-bold text-amber-400 leading-tight">🗺️ Dashboard ภาษีป้าย</h1>
-                <p class="text-[11px] text-slate-400">สรุปข้อมูลภาคสนามแบบเรียลไทม์</p>
+    <!-- Top Header -->
+    <header class="bg-slate-900 border-b border-slate-800 px-3.5 lg:px-5 py-2.5 lg:py-3 z-20 shrink-0">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+            <!-- Brand & Desktop Nav -->
+            <div class="flex items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-lg lg:text-xl font-bold text-amber-400 leading-tight">🗺️ Dashboard ภาษีป้าย</h1>
+                    <p class="text-[11px] text-slate-400">สรุปข้อมูลภาคสนามแบบเรียลไทม์</p>
+                </div>
+
+                <!-- Mobile Quick Actions -->
+                <div class="flex lg:hidden items-center gap-1.5 shrink-0">
+                    <button id="lock-status-btn-mobile" onclick="toggleLock()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2.5 py-1.5 rounded-full font-semibold">
+                        🔒 ล็อกอยู่
+                    </button>
+                    <button onclick="fitAllMarkers()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 px-2.5 py-1.5 rounded-full font-semibold">
+                        🎯 ทุกหมุด
+                    </button>
+                </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-                <button id="lock-status-btn" onclick="toggleLock()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2.5 py-1.5 rounded-full font-semibold">
-                    🔒 ล็อกอยู่
-                </button>
-                <button onclick="fitAllMarkers()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 px-3 py-1.5 rounded-full font-semibold">
-                    🎯 ดูทุกหมุด
-                </button>
+
+            <!-- Desktop KPIs & Actions Bar -->
+            <div class="flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-3">
+                <div class="grid grid-cols-2 lg:flex gap-2">
+                    <div class="bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 flex items-center justify-between lg:gap-3 min-w-[165px]">
+                        <span class="text-[11px] text-slate-400">ยอดรวม</span>
+                        <span class="text-base lg:text-lg font-bold font-mono text-amber-400"><span id="total-revenue">0</span> <span class="text-[10px] font-sans font-normal text-slate-400">บ.</span></span>
+                    </div>
+                    <div class="bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 flex items-center justify-between lg:gap-3 min-w-[125px]">
+                        <span class="text-[11px] text-slate-400">จำนวน</span>
+                        <span class="text-base lg:text-lg font-bold font-mono text-emerald-400"><span id="total-signs">0</span> <span class="text-[10px] font-sans font-normal text-slate-400">ป้าย</span></span>
+                    </div>
+                </div>
+
+                <!-- Desktop Actions -->
+                <div class="hidden lg:flex items-center gap-2 shrink-0">
+                    <button id="lock-status-btn-desktop" onclick="toggleLock()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-2 rounded-xl font-semibold transition">
+                        🔒 ล็อกอยู่
+                    </button>
+                    <button onclick="fitAllMarkers()" class="text-xs bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 px-3 py-2 rounded-xl font-semibold transition">
+                        🎯 ดูทุกหมุด
+                    </button>
+                    <a href="index.html" class="text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 px-3.5 py-2 rounded-xl font-bold transition">
+                        📐 บันทึกป้ายใหม่
+                    </a>
+                </div>
             </div>
         </div>
 
-        <!-- KPI Cards -->
-        <div class="grid grid-cols-2 gap-2">
-            <div class="bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
-                <p class="text-[10px] text-slate-400">ยอดจัดเก็บรวม (บาท)</p>
-                <p id="total-revenue" class="text-xl font-bold font-mono text-amber-400">0</p>
-            </div>
-            <div class="bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
-                <p class="text-[10px] text-slate-400">จำนวนป้ายทั้งหมด</p>
-                <p id="total-signs" class="text-xl font-bold font-mono text-emerald-400">0</p>
-            </div>
-        </div>
-
-        <!-- Search & View Switcher -->
-        <div class="flex gap-2 items-center">
-            <input type="text" id="search-input" oninput="applyFilter()"
+        <!-- Mobile Search & View Switcher -->
+        <div class="flex lg:hidden gap-2 items-center mt-2.5">
+            <input type="text" id="search-input-mobile" oninput="syncSearch(this.value)"
                 placeholder="🔍 ค้นหาชื่อร้าน..."
                 class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
             <div class="flex bg-slate-950 border border-slate-800 rounded-xl p-0.5 shrink-0">
@@ -68,10 +97,26 @@
         </div>
     </header>
 
-    <!-- Main Content Area -->
-    <main class="flex-1 relative overflow-hidden pb-14">
-        <div id="map" class="w-full h-full z-0"></div>
-        <div id="list-view" class="hidden w-full h-full overflow-y-auto px-3.5 py-3 space-y-2.5 bg-slate-950"></div>
+    <!-- Main Split Content (Desktop: Side-by-Side | Mobile: Tabbed) -->
+    <main class="flex-1 flex flex-col lg:flex-row relative overflow-hidden pb-14 lg:pb-0">
+        <!-- Map Pane -->
+        <section id="map-pane" class="w-full h-full lg:flex-1 relative z-0">
+            <div id="map" class="w-full h-full"></div>
+        </section>
+
+        <!-- List Pane (Right Sidebar on Desktop) -->
+        <aside id="list-pane" class="hidden lg:flex lg:flex-col w-full h-full lg:w-[430px] xl:w-[470px] shrink-0 bg-slate-950 lg:border-l border-slate-800 overflow-hidden">
+            <!-- Desktop Search Bar inside Sidebar -->
+            <div class="hidden lg:flex items-center gap-2 px-3 py-2.5 bg-slate-900/70 border-b border-slate-800 shrink-0">
+                <input type="text" id="search-input-desktop" oninput="syncSearch(this.value)"
+                    placeholder="🔍 ค้นหาชื่อร้าน หรือรายละเอียดป้าย..."
+                    class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                <span id="filtered-count" class="text-[11px] text-slate-400 font-mono shrink-0">0</span>
+            </div>
+
+            <!-- Scrollable Compact List -->
+            <div id="list-view" class="flex-1 overflow-y-auto no-scrollbar px-2.5 py-2.5 space-y-1.5"></div>
+        </aside>
     </main>
 
     <!-- Password Modal -->
@@ -154,7 +199,6 @@
                     class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-white text-xs focus:outline-none focus:border-amber-400"></textarea>
             </div>
 
-            <!-- Live Recalculated Summary -->
             <div class="bg-amber-400 rounded-xl p-3 text-slate-950 flex items-center justify-between">
                 <div>
                     <p class="text-[10px] font-bold text-slate-800">พื้นที่รวม</p>
@@ -179,8 +223,8 @@
         </div>
     </div>
 
-    <!-- Bottom Navigation -->
-    <nav class="fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 z-40">
+    <!-- Mobile Bottom Navigation -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 z-40">
         <div class="max-w-md mx-auto grid grid-cols-2">
             <a href="index.html" class="flex flex-col items-center justify-center py-2.5 text-slate-400 hover:text-white font-semibold text-xs gap-0.5">
                 <span class="text-lg">📐</span>
@@ -196,6 +240,12 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
 
         const firebaseConfig = {
             apiKey: "AIzaSyDMptdLpLEdbeVFKZj82M0gyoV2m_2y5Pk",
@@ -223,24 +273,31 @@
         let allSigns = [];
         let hasFittedOnce = false;
         let pendingProtectedAction = null;
+        let currentQuery = '';
 
         // Auth Helpers
         function isUnlocked() {
             return sessionStorage.getItem(AUTH_KEY) === 'true';
         }
 
-        function updateLockButton() {
-            const btn = document.getElementById('lock-status-btn');
-            if (!btn) return;
-            if (isUnlocked()) {
-                btn.innerHTML = '🔓 ปลดล็อกแล้ว';
-                btn.className = 'text-[11px] bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 px-2.5 py-1.5 rounded-full font-semibold';
-            } else {
-                btn.innerHTML = '🔒 ล็อกอยู่';
-                btn.className = 'text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2.5 py-1.5 rounded-full font-semibold';
-            }
+        function updateLockButtons() {
+            const buttons = [
+                { el: document.getElementById('lock-status-btn-mobile'), mobile: true },
+                { el: document.getElementById('lock-status-btn-desktop'), mobile: false }
+            ];
+            buttons.forEach(({ el, mobile }) => {
+                if (!el) return;
+                const pad = mobile ? 'text-[11px] px-2.5 py-1.5 rounded-full' : 'text-xs px-3 py-2 rounded-xl transition';
+                if (isUnlocked()) {
+                    el.innerHTML = '🔓 ปลดล็อกแล้ว';
+                    el.className = `${pad} bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-semibold`;
+                } else {
+                    el.innerHTML = '🔒 ล็อกอยู่';
+                    el.className = `${pad} bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold`;
+                }
+            });
         }
-        updateLockButton();
+        updateLockButtons();
 
         function requirePassword(actionLabel, callback) {
             if (isUnlocked()) {
@@ -259,7 +316,7 @@
         window.toggleLock = function() {
             if (isUnlocked()) {
                 sessionStorage.removeItem(AUTH_KEY);
-                updateLockButton();
+                updateLockButtons();
             } else {
                 requirePassword('กรุณาใส่รหัสผ่านเพื่อปลดล็อกการแก้ไข/ลบ', () => {});
             }
@@ -278,7 +335,7 @@
             const val = document.getElementById('action-password').value;
             if (val === ADMIN_PASSWORD) {
                 sessionStorage.setItem(AUTH_KEY, 'true');
-                updateLockButton();
+                updateLockButtons();
                 const action = pendingProtectedAction;
                 pendingProtectedAction = null;
                 document.getElementById('password-modal').classList.add('hidden');
@@ -297,9 +354,9 @@
             .replace(/"/g, '&quot;');
 
         const typeLabel = (t) => ({
-            '1': 'ประเภท 1 (ไทยล้วน)',
-            '2': 'ประเภท 2 (ไทย+ตปท)',
-            '3': 'ประเภท 3 (ตปทล้วน)'
+            '1': 'ป.1 ไทยล้วน',
+            '2': 'ป.2 ไทย+ตปท',
+            '3': 'ป.3 ตปทล้วน'
         }[String(t)] || 'ไม่ระบุ');
 
         function computeTax(w, h, type, style) {
@@ -316,29 +373,40 @@
             return { areaSqM, totalTax };
         }
 
+        // Mobile Tab Switcher
         window.switchView = function(view) {
-            const mapEl = document.getElementById('map');
-            const listEl = document.getElementById('list-view');
+            if (window.innerWidth >= 1024) return;
+            const mapPane = document.getElementById('map-pane');
+            const listPane = document.getElementById('list-pane');
             const tabMap = document.getElementById('tab-map');
             const tabList = document.getElementById('tab-list');
 
             if (view === 'map') {
-                mapEl.classList.remove('hidden');
-                listEl.classList.add('hidden');
+                mapPane.classList.remove('hidden');
+                listPane.classList.add('hidden');
                 tabMap.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950';
                 tabList.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400';
-                setTimeout(() => map.invalidateSize(), 100);
+                setTimeout(() => map.invalidateSize(), 120);
             } else {
-                mapEl.classList.add('hidden');
-                listEl.classList.remove('hidden');
+                mapPane.classList.add('hidden');
+                listPane.classList.remove('hidden');
+                listPane.classList.add('flex', 'flex-col');
                 tabList.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950';
                 tabMap.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400';
             }
         };
 
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1024) {
+                document.getElementById('map-pane').classList.remove('hidden');
+                document.getElementById('list-pane').classList.remove('hidden');
+            }
+            setTimeout(() => map.invalidateSize(), 150);
+        });
+
         window.focusSign = function(lat, lng) {
             if (!lat || !lng) return;
-            window.switchView('map');
+            if (window.innerWidth < 1024) window.switchView('map');
             map.setView([lat, lng], 17);
         };
 
@@ -351,6 +419,15 @@
             } else if (coords.length > 1) {
                 map.fitBounds(coords, { padding: [36, 36] });
             }
+        };
+
+        window.syncSearch = function(val) {
+            currentQuery = val;
+            const m = document.getElementById('search-input-mobile');
+            const d = document.getElementById('search-input-desktop');
+            if (m && m.value !== val) m.value = val;
+            if (d && d.value !== val) d.value = val;
+            window.applyFilter();
         };
 
         // Edit Modal Functions (Protected)
@@ -457,7 +534,7 @@
         };
 
         window.applyFilter = function() {
-            const q = document.getElementById('search-input').value.trim().toLowerCase();
+            const q = currentQuery.trim().toLowerCase();
             const filtered = allSigns.filter(s =>
                 (s.shopName || '').toLowerCase().includes(q) ||
                 (s.details || '').toLowerCase().includes(q)
@@ -475,25 +552,30 @@
                 const area = Number(sign.areaSqM) || 0;
                 totalRevenue += tax;
 
-                const sizeText = (sign.widthM && sign.heightM)
-                    ? `${Number(sign.widthM).toFixed(2)} × ${Number(sign.heightM).toFixed(2)} ม. (${area.toFixed(2)} ตร.ม.)`
+                const sizeShort = (sign.widthM && sign.heightM)
+                    ? `${Number(sign.widthM).toFixed(2)}×${Number(sign.heightM).toFixed(2)} ม.`
+                    : `${area.toFixed(2)} ตร.ม.`;
+                const sizeFull = (sign.widthM && sign.heightM)
+                    ? `${sizeShort} (${area.toFixed(2)} ตร.ม.)`
                     : `${area.toFixed(2)} ตร.ม.`;
 
-                const styleText = sign.signStyle === 'animated' ? 'เคลื่อนไหว (x2)' : 'ทั่วไป';
+                const styleText = sign.signStyle === 'animated' ? 'เคลื่อนไหว x2' : 'ทั่วไป';
                 const safeId = escapeHtml(sign.id);
 
                 if (sign.latitude && sign.longitude) {
                     L.marker([sign.latitude, sign.longitude])
                         .addTo(markerLayer)
                         .bindPopup(`
-                            <div class="text-xs space-y-1.5 min-w-[185px]">
+                            <div class="text-xs space-y-1 min-w-[185px]">
                                 <div class="font-bold text-amber-400 text-sm">${escapeHtml(sign.shopName)}</div>
-                                <div class="text-slate-300">ขนาด: ${sizeText}</div>
+                                <div class="text-slate-300">ขนาด: ${sizeFull}</div>
                                 <div class="text-slate-400">${typeLabel(sign.taxType)} • ${styleText}</div>
-                                <div class="font-bold text-emerald-400 text-sm pt-0.5">ภาษี: ${tax.toLocaleString('th-TH')} บาท</div>
-                                <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-slate-700">
-                                    <button onclick="openEditModal('${safeId}')" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-lg py-1 font-semibold">✏️ แก้ไข</button>
-                                    <button onclick="deleteSign('${safeId}')" class="bg-rose-500/20 text-rose-300 border border-rose-500/40 rounded-lg py-1 font-semibold">🗑️ ลบ</button>
+                                <div class="flex items-center justify-between pt-1.5 mt-1 border-t border-slate-700 gap-2">
+                                    <span class="font-bold text-emerald-400 text-sm">${tax.toLocaleString('th-TH')} บ.</span>
+                                    <div class="flex items-center gap-1">
+                                        <button onclick="openEditModal('${safeId}')" title="แก้ไข" class="w-7 h-7 flex items-center justify-center bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 rounded-lg text-xs">✏️</button>
+                                        <button onclick="deleteSign('${safeId}')" title="ลบ" class="w-7 h-7 flex items-center justify-center bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/40 rounded-lg text-xs">🗑️</button>
+                                    </div>
                                 </div>
                             </div>
                         `);
@@ -504,31 +586,30 @@
                     : '-';
 
                 listHtml.push(`
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-                        <div class="flex justify-between items-start gap-2">
-                            <div>
-                                <div class="font-bold text-amber-400 text-sm">${escapeHtml(sign.shopName)}</div>
-                                <div class="text-[11px] text-slate-400">${typeLabel(sign.taxType)} • ${styleText} • ${dateStr}</div>
+                    <div class="bg-slate-900 hover:bg-slate-800/80 border border-slate-800 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2.5 transition">
+                        <!-- Main Info -->
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-baseline justify-between gap-2">
+                                <h3 class="font-bold text-amber-400 text-sm truncate">${escapeHtml(sign.shopName)}</h3>
+                                <span class="font-bold font-mono text-emerald-400 text-sm shrink-0">${tax.toLocaleString('th-TH')} บ.</span>
                             </div>
-                            <div class="text-right shrink-0">
-                                <div class="font-bold font-mono text-emerald-400 text-base">${tax.toLocaleString('th-TH')} บ.</div>
+                            <div class="flex items-center flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-slate-400 mt-0.5">
+                                <span class="text-cyan-300 font-mono">${sizeShort}</span>
+                                <span>• ${typeLabel(sign.taxType)}</span>
+                                <span>• ${styleText}</span>
+                                <span>• ${dateStr}</span>
                             </div>
+                            ${sign.details ? `<p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(sign.details)}</p>` : ''}
                         </div>
-                        <div class="flex justify-between items-center text-xs pt-1 border-t border-slate-800/80 gap-2">
-                            <span class="text-cyan-300 font-mono truncate">${sizeText}</span>
+
+                        <!-- Compact Trailing Action Icons -->
+                        <div class="flex items-center gap-1 shrink-0 pl-2 border-l border-slate-800">
                             ${sign.latitude && sign.longitude
-                                ? `<button onclick="focusSign(${sign.latitude}, ${sign.longitude})" class="text-[11px] bg-slate-800 text-slate-200 px-2.5 py-1 rounded-full border border-slate-700 shrink-0">📍 แผนที่</button>`
-                                : `<span class="text-[11px] text-slate-500 shrink-0">ไม่มีพิกัด</span>`
+                                ? `<button onclick="focusSign(${sign.latitude}, ${sign.longitude})" title="ดูบนแผนที่" class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs transition">📍</button>`
+                                : `<span title="ไม่มีพิกัด" class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-900 text-slate-600 border border-slate-800 text-xs cursor-not-allowed">📍</span>`
                             }
-                        </div>
-                        ${sign.details ? `<p class="text-[11px] text-slate-400 bg-slate-950 px-2.5 py-1.5 rounded-lg">${escapeHtml(sign.details)}</p>` : ''}
-                        <div class="grid grid-cols-2 gap-2 pt-1">
-                            <button onclick="openEditModal('${safeId}')" class="py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold">
-                                ✏️ แก้ไข
-                            </button>
-                            <button onclick="deleteSign('${safeId}')" class="py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold">
-                                🗑️ ลบรายการ
-                            </button>
+                            <button onclick="openEditModal('${safeId}')" title="แก้ไขรายการ" class="w-7 h-7 flex items-center justify-center rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs transition">✏️</button>
+                            <button onclick="deleteSign('${safeId}')" title="ลบรายการ" class="w-7 h-7 flex items-center justify-center rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs transition">🗑️</button>
                         </div>
                     </div>
                 `);
@@ -536,6 +617,9 @@
 
             document.getElementById('total-revenue').innerText = totalRevenue.toLocaleString('th-TH');
             document.getElementById('total-signs').innerText = items.length.toLocaleString('th-TH');
+            const filteredEl = document.getElementById('filtered-count');
+            if (filteredEl) filteredEl.innerText = `${items.length} รายการ`;
+
             document.getElementById('list-view').innerHTML = listHtml.length
                 ? listHtml.join('')
                 : `<div class="text-center text-slate-500 text-sm py-12">ไม่พบข้อมูลป้าย</div>`;
