@@ -1,0 +1,19 @@
+{
+  "name": "TAX SCAN PRO - ระบบคำนวณภาษีป้าย",
+  "short_name": "TAX SCAN",
+  "description": "ระบบวัดขนาดและประเมินภาษีป้ายภาคสนาม รองรับการทำงานออฟไลน์",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#020617",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

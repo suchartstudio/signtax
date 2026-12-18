@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#0f172a" />
+  <rect x="76" y="132" width="360" height="216" rx="28" fill="#1e293b" stroke="#22d3ee" stroke-width="18" />
+  <circle cx="76" cy="132" r="22" fill="#22d3ee" />
+  <circle cx="436" cy="132" r="22" fill="#22d3ee" />
+  <circle cx="436" cy="348" r="22" fill="#22d3ee" />
+  <circle cx="76" cy="348" r="22" fill="#22d3ee" />
+  <text x="256" y="268" font-family="sans-serif" font-weight="800" font-size="96" fill="#fbbf24" text-anchor="middle">TAX</text>
+  <rect x="148" y="388" width="216" height="44" rx="22" fill="#f59e0b" />
+  <text x="256" y="420" font-family="sans-serif" font-weight="800" font-size="26" fill="#0f172a" text-anchor="middle">SCAN PRO</text>
+</svg>
